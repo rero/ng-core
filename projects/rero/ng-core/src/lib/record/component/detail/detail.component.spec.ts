@@ -1,12 +1,16 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, ParamMap, RouterModule } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, ParamMap, provideRouter, RouterModule } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
+import { RecordData } from '../../../model/record.interface';
+import { RecordUiService } from '../../service/record-ui/record-ui.service';
 import { RecordService } from '../../service/record/record.service';
 import { DefaultDetailComponent } from './default-detail/default-detail.component';
 import { DetailComponent } from './detail.component';
@@ -142,5 +146,41 @@ describe('DetailComponent', () => {
     };
     fixture.detectChanges();
     expect(component.dynamicHost()).toBeDefined();
+  });
+});
+
+describe('DetailComponent after a delete', () => {
+  const record = { id: '1', metadata: {} } as RecordData;
+
+  it.each([
+    ['the list', undefined, '/items'],
+    ['the redirect URL', () => of('/docs/detail/5'), '/docs/detail/5'],
+    ['the redirect URL with its query', () => of('/docs?q=x'), '/docs?q=x'],
+  ])('should show %s', async (_, redirectUrl, expected) => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: RecordService, useValue: { getRecord: () => of(record) } },
+        ConfirmationService,
+        MessageService,
+        provideLocationMocks(),
+        provideRouter([
+          {
+            path: ':type/detail/:pid',
+            component: DetailComponent,
+            data: { types: [{ key: 'items', redirectUrl }] },
+          },
+        ]),
+        provideTranslateService(),
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/items/detail/1', DetailComponent);
+    const recordUiService = TestBed.inject(RecordUiService);
+    vi.spyOn(recordUiService, 'deleteRecord').mockReturnValue(of(true));
+    const leavePage = vi.spyOn(recordUiService, 'leavePage').mockReturnValue();
+
+    component.deleteRecord(record);
+
+    expect(leavePage.mock.calls[0][0].toString()).toBe(expected);
   });
 });
