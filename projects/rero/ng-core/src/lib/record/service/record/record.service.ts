@@ -9,6 +9,7 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 import { Error as CoreError } from '../../../core/component/error/error.interface';
 import { EsResult, JsonObject, JsonValue, RecordData } from '../../../model';
 import { AggregationsFilter } from '../../component/search/model';
+import { toLucenePhrase } from '../../record-search-utils';
 import { ApiService } from '../api/api.service';
 import { RecordHandleErrorService } from '../record-handle-error/record-handle-error.service';
 
@@ -230,8 +231,7 @@ export class RecordService {
     excludePid?: string,
     filter?: string,
   ): Observable<ValidationErrors | null> {
-    // Escape backslashes and double quotes inside the quoted phrase.
-    let query = typeof value === 'string' ? `${field}:"${value.replace(/[\\"]/g, '\\$&')}"` : `${field}:${value}`;
+    let query = typeof value === 'string' ? `${field}:${toLucenePhrase(value)}` : `${field}:${value}`;
     if (filter != null) {
       query += ` AND ${filter}`;
     }
