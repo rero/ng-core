@@ -1,5 +1,12 @@
 # Changelog
 
+## [22.0.1](https://github.com/rero/ng-core/compare/v22.0.0...v22.0.1) (2026-12-02)
+
+### Bug Fixes
+
+* **editor:** keep empty fields empty when editing ([9fd6cc9](https://github.com/rero/ng-core/commit/9fd6cc9240ac0eb02bfa149d5d11dfb29894f4e9))
+* **search:** keep autocomplete visible on mobile ([576a3af](https://github.com/rero/ng-core/commit/576a3afcb2f2c124f91e0aeac636f6c374ae7046))
+
 ## [22.0.0](https://github.com/rero/ng-core/compare/v21.4.1...v22.0.0) (2026-11-17)
 
 ### ⚠ BREAKING CHANGES
