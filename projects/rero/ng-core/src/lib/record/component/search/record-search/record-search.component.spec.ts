@@ -17,6 +17,7 @@ import { UpperCaseFirstPipe } from '../../../../core/pipe/ucfirst/ucfirst.pipe';
 import { TranslateLanguagePipe } from '../../../../translate/pipe/translate-language/translate-language.pipe';
 import { RecordUiService } from '../../../service/record-ui/record-ui.service';
 import { RecordService } from '../../../service/record/record.service';
+import { DEFAULT_RECORD_TYPE } from '../store/features/with-config.feature';
 import { RecordSearchStore } from '../store/record-search.store';
 import { RecordSearchAggregationComponent } from './aggregation/aggregation.component';
 import { RecordSearchResultComponent } from './record-search-result/record-search-result.component';
@@ -206,6 +207,82 @@ describe('RecordSearchComponent', () => {
     expect(recordUiServiceSpy.types[0].total).toBe(2);
     component.deleteRecord({ pid: '1' });
     expect(recordUiServiceSpy.types[0].total).toBe(2);
+  });
+
+  it('should encode the query and the filters of the export url', () => {
+    component.store.updateRouteConfig({
+      types: [{ ...DEFAULT_RECORD_TYPE, preFilters: { organisation: '1 & 2' } }],
+    });
+    component.store.setCurrentType('documents');
+    component.store.updateQuery('Orcs & Gobelins');
+    component.store.updateSort('title');
+    component.store.updateAggregationsFilter('series', ['Orcs & Gobelins #1']);
+
+    const url = component.getExportFormatUrl({
+      label: 'CSV',
+      format: 'csv',
+      endpoint: '/api/export/documents',
+      disableMaxRestResultsSize: false,
+    });
+
+    const [path, queryString] = url.split('?');
+    const params = new URLSearchParams(queryString);
+    expect(path).toBe('/api/export/documents');
+    expect(params.get('q')).toBe('Orcs & Gobelins');
+    expect(params.get('format')).toBe('csv');
+    expect(params.get('size')).toBe(String(RecordService.MAX_REST_RESULTS_SIZE));
+    expect(params.get('sort')).toBe('title');
+    expect(params.get('organisation')).toBe('1 & 2');
+    expect(params.getAll('series')).toEqual(['Orcs & Gobelins #1']);
+  });
+
+  it('should send the same filters as the search request', () => {
+    component.store.updateRouteConfig({
+      types: [{ ...DEFAULT_RECORD_TYPE, preFilters: { organisation: '1' } }],
+    });
+    component.store.setCurrentType('documents');
+    const format = { label: 'CSV', format: 'csv', endpoint: '/api/export', disableMaxRestResultsSize: true };
+    const exportParams = () => new URLSearchParams(component.getExportFormatUrl(format).split('?')[1]);
+
+    // As RecordService.getRecords(), the aggregation filter and the preFilter are both sent.
+    component.store.updateAggregationsFilter('organisation', ['2']);
+    expect(exportParams().getAll('organisation')).toEqual(['2', '1']);
+
+    component.store.updateAggregationsFilter('organisation', []);
+    expect(exportParams().getAll('organisation')).toEqual(['1']);
+    expect(exportParams().has('size')).toBe(false);
+    expect(exportParams().has('sort')).toBe(false);
+  });
+
+  it('should not let a filter override the parameters of the export', () => {
+    component.store.updateRouteConfig({
+      types: [{ ...DEFAULT_RECORD_TYPE, preFilters: { size: '10' } }],
+    });
+    component.store.setCurrentType('documents');
+    component.store.updateAggregationsFilter('format', ['book']);
+
+    const params = new URLSearchParams(
+      component
+        .getExportFormatUrl({ label: 'CSV', format: 'csv', endpoint: '/api/export', disableMaxRestResultsSize: false })
+        .split('?')[1],
+    );
+    expect(params.getAll('format')).toEqual(['csv']);
+    expect(params.getAll('size')).toEqual([String(RecordService.MAX_REST_RESULTS_SIZE)]);
+  });
+
+  it('should keep the sort of a preFilter without an active sort', () => {
+    component.store.updateRouteConfig({
+      types: [{ ...DEFAULT_RECORD_TYPE, preFilters: { sort: 'title' } }],
+    });
+    component.store.setCurrentType('documents');
+    const format = { label: 'CSV', format: 'csv', endpoint: '/api/export', disableMaxRestResultsSize: false };
+    const exportParams = () => new URLSearchParams(component.getExportFormatUrl(format).split('?')[1]);
+
+    expect(exportParams().getAll('sort')).toEqual(['title']);
+
+    // The active sort stays authoritative.
+    component.store.updateSort('mostrecent');
+    expect(exportParams().getAll('sort')).toEqual(['mostrecent']);
   });
 
   it('should delete record', () => {

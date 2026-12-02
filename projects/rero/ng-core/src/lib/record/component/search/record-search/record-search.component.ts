@@ -17,6 +17,7 @@ import { SearchInputComponent, UpperCaseFirstPipe } from '../../../../core';
 import { Aggregations } from '../../../../model';
 import { ActionStatus } from '../../../../model/action-status.interface';
 import { ExportFormat } from '../../../model/record-search.interface';
+import { buildSearchUrl, UrlParamValue } from '../../../record-search-utils';
 import { ApiService } from '../../../service/api/api.service';
 import { RecordUiService } from '../../../service/record-ui/record-ui.service';
 import { RecordService } from '../../../service/record/record.service';
@@ -60,6 +61,7 @@ export class RecordSearchComponent {
   protected translateService: TranslateService = inject(TranslateService);
   protected spinner: NgxSpinnerService = inject(NgxSpinnerService);
   protected apiService: ApiService = inject(ApiService);
+  /** @deprecated No longer used by the component, kept for the subclasses: inject `ActivatedRoute` instead. */
   protected activatedRoute: ActivatedRoute = inject(ActivatedRoute);
   // this is inherited from the parent component
   protected readonly elementRef = inject(ElementRef);
@@ -213,38 +215,32 @@ export class RecordSearchComponent {
    * @return formatted url for an export format.
    */
   getExportFormatUrl(format: ExportFormat): string {
-    const queryParams = Object.keys(this.activatedRoute.snapshot.queryParams);
-    // TODO: maybe we can use URLSerializer to build query string
     const baseUrl = format.endpoint ? format.endpoint : this.apiService.getEndpointByType(this.store.currentIndex());
-    let url = `${baseUrl}?q=${encodeURIComponent(this.store.q())}&format=${format.format}`;
-
-    // check if max rest result size is disabled
-    if (!format.disableMaxRestResultsSize) {
-      url += `&size=${RecordService.MAX_REST_RESULTS_SIZE}`;
-    }
-    // preFilters
-    if (this.config().preFilters) {
-      for (const [key, value] of Object.entries(this.store.config().preFilters)) {
-        // force value to an array
-        const values = !Array.isArray(value) ? [value] : value;
-        values.map((v) => {
-          // We check whether the parameter exists in the current url.
-          // If it does, we don't add the preFilter parameter.
-          if (!queryParams.includes(key)) {
-            url += `&${key}=${v}`;
-          }
-        });
+    const activeSort = this.store.activeSort();
+    // The parameters of the export itself, which no filter can override.
+    const params: Record<string, UrlParamValue[]> = {
+      q: [this.store.q()],
+      format: [format.format],
+      // check if max rest result size is disabled
+      size: [format.disableMaxRestResultsSize ? undefined : RecordService.MAX_REST_RESULTS_SIZE],
+      // Without an active sort, a preFilter can still give one, as in the search request.
+      ...(activeSort ? { sort: [activeSort] } : {}),
+    };
+    const reservedKeys = Object.keys(params);
+    const add = (key: string, values: UrlParamValue[]): void => {
+      if (!reservedKeys.includes(key)) {
+        params[key] = [...(params[key] ?? []), ...values];
       }
-    }
-    // aggregations
-    if (this.store.aggregationsFilters()) {
-      this.store.aggregationsFilters().map((filter) => {
-        filter.values.map((v) => {
-          url += `&${filter.key}=${v}`;
-        });
-      });
-    }
-    return url;
+    };
+
+    // Same filters as the search request (RecordService.getRecords()), so that
+    // the export holds the records displayed.
+    (this.store.aggregationsFilters() ?? []).forEach((filter) => add(filter.key, filter.values));
+    Object.entries(this.store.config().preFilters ?? {}).forEach(([key, value]) =>
+      add(key, Array.isArray(value) ? value : [value]),
+    );
+
+    return buildSearchUrl(baseUrl, params);
   }
 
   /**
