@@ -73,6 +73,7 @@ export interface AutoCompleteData {
       [suggestions]="suggestions()"
       (completeMethod)="setSuggestionQuery($event)"
       (onSelect)="onSelectValue($event)"
+      (onInputKeydown)="selected = false"
       (onKeyUp)="search($event)"
       (onDropdownClick)="buttonClick()"
       [pAutoFocus]="true">
@@ -107,11 +108,17 @@ export class SearchAutocompleteComponent implements AfterViewInit {
   styleClass = input<string | undefined>('core:w-full');
   value = input.required<string>();
 
-  // Output
-  searchQuery = output<string>();
+  // Output: the typed text, or the selected suggestion
+  searchQuery = output<string | AutoCompleteData>();
 
   // Current value
   currentValue = '';
+
+  /**
+   * Whether a suggestion was selected since the last key down: the enter key
+   * selecting a suggestion must not also search for the typed text on key up.
+   */
+  selected = false;
 
   // Whether to display options as grouped when nested options are provided.
   group = false;
@@ -142,11 +149,12 @@ export class SearchAutocompleteComponent implements AfterViewInit {
   }
 
   onSelectValue(event: AutoCompleteSelectEvent) {
-    this.searchQuery.emit(event.value);
+    this.selected = true;
+    this.searchQuery.emit(event.value as AutoCompleteData);
   }
 
   search(event: KeyboardEvent) {
-    if (event?.key === 'Enter') {
+    if (event?.key === 'Enter' && !this.selected) {
       this.searchQuery.emit(this.currentValue);
     }
   }
@@ -192,12 +200,23 @@ export class SearchAutocompleteComponent implements AfterViewInit {
     this.calculateWidth();
   }
 
-  sanitize(value: string): string {
+  /**
+   * Text of the input, without HTML tags.
+   * @param value - typed text, or selected suggestion: the autocomplete puts
+   * the whole suggestion in the model
+   * @returns the text
+   */
+  sanitize(value: string | AutoCompleteData | null): string {
     if (!value) {
-      return value;
+      return '';
     }
-    const re = new RegExp('<[^>]*>', 'g');
-    return value.replace(re, '');
+    // The original label is the plain text of the suggestion: keep it as is,
+    // as the search runs on it when the suggestion is selected.
+    if (typeof value !== 'string' && value.originalLabel != null) {
+      return value.originalLabel;
+    }
+    const text = typeof value === 'string' ? value : value.label;
+    return text.replace(/<[^>]*>/g, '');
   }
 
   private getSuggestions(

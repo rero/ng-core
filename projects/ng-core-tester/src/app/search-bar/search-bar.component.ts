@@ -9,6 +9,19 @@ import { AutoCompleteData, AutoCompleteRecordType, RecordData, SearchAutocomplet
 import { DocumentMetadata } from '../record/document/document.component';
 
 /**
+ * Query of a search run from the search bar.
+ * @param query - typed text, or selected suggestion
+ * @returns the typed text, or the text of the suggestion: its label holds
+ * the highlighted HTML, so its tags are stripped
+ */
+export function toSearchQuery(query: string | AutoCompleteData): string {
+  if (typeof query === 'string') {
+    return query;
+  }
+  return query.originalLabel ?? query.label.replace(/<[^>]*>/g, '');
+}
+
+/**
  * Component showing the search bar for searching records.
  */
 @Component({
@@ -47,10 +60,10 @@ export class SearchBarComponent implements OnInit {
       },
     ];
   }
-  onSearch(query: string) {
+  onSearch(query: string | AutoCompleteData) {
     this.router.navigate(['/record', 'search', 'documents'], {
       queryParams: {
-        q: query,
+        q: toSearchQuery(query),
       },
     });
   }
