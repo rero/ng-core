@@ -20,8 +20,8 @@ export const NG_CORE_PROVIDED = new InjectionToken<boolean>('NG_CORE_PROVIDED');
  * @rero/ng-core/barcode-scanner.
  */
 export interface CoreFeature {
-  ɵkind: string;
-  ɵproviders: Provider[];
+  kind: string;
+  providers: Provider[];
 }
 
 export function provideCore(...features: CoreFeature[]): EnvironmentProviders {
@@ -38,6 +38,6 @@ export function provideCore(...features: CoreFeature[]): EnvironmentProviders {
       provide: TranslateService,
       useClass: NgCoreTranslateService,
     },
-    ...features.flatMap((feature) => feature.ɵproviders),
+    ...features.flatMap((feature) => feature.providers),
   ]);
 }

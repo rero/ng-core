@@ -10,8 +10,8 @@ import { BARCODE_SCANNER_LOADER, CoreFeature } from '@rero/ng-core';
  */
 export function withBarcodeScanner(): CoreFeature {
   return {
-    ɵkind: 'barcodeScanner',
-    ɵproviders: [
+    kind: 'barcodeScanner',
+    providers: [
       {
         provide: BARCODE_SCANNER_LOADER,
         // Another entry point, so the application bundler moves the scanner
