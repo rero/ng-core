@@ -48,7 +48,7 @@ import { withBarcodeScanner } from '@rero/ng-core/barcode-scanner';
 import { provideCoreFormly } from '@rero/ng-core/editor';
 
 providers: [
-  provideCore(withBarcodeScanner()), // features: { ɵkind, ɵproviders }, as Angular's provideRouter()
+  provideCore(withBarcodeScanner()), // features: { kind, providers }
   provideCoreFormly(), // only for the applications displaying forms
 ];
 ```
