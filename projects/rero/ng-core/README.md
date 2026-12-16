@@ -45,8 +45,15 @@ e.g. `pnpm add @ngx-formly/core` for the editor.
 ## Configuration
 
 Register `provideCore()` in your application's providers. This wires up
-the Optimus UI dialog/message/confirmation services, the page title
-strategy and the translate service used by the library.
+the translate service used by the library and the Optimus UI message and
+confirmation services. The other parts are opted in with features, so an
+application that does not use them leaves them out of its bundle:
+
+| Feature                | Provides                                                                                                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `withDialogs()`        | the Optimus UI `DialogService` for the whole application, needed by `unsavedChangesGuard` (`provideCoreFormly()` provides it too)                          |
+| `withPageTitle()`      | `PageTitleStrategy`: `Route title \| Project title`, the route title translated; without it, an application embedded in a page keeps the title of the page |
+| `withBarcodeScanner()` | the barcode scanner (see [Barcode scanner setup](#barcode-scanner-setup))                                                                                  |
 
 Applications displaying forms (the record editor or their own Formly
 forms) also register `provideCoreFormly()`, from the `@rero/ng-core/editor`
@@ -65,12 +72,12 @@ their bundle, and `@ngx-formly/core` does not need to be installed.
 import { provideHttpClient } from '@angular/common/http';
 import { ApplicationConfig } from '@angular/core';
 import { provideOptimus } from '@openng/optimus-ui/config';
-import { optimusUIConfig, provideCore } from '@rero/ng-core';
+import { optimusUIConfig, provideCore, withDialogs, withPageTitle } from '@rero/ng-core';
 import { withBarcodeScanner } from '@rero/ng-core/barcode-scanner';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideCore(withBarcodeScanner()), // or provideCore() without the scanner
+    provideCore(withDialogs(), withPageTitle(), withBarcodeScanner()),
     provideOptimus(optimusUIConfig),
     provideHttpClient(),
     // ...your other providers
@@ -346,8 +353,10 @@ Its styles are in `assets/scss/katex.scss`.
 - `LocalStorageService` — typed wrapper around `localStorage`, storing
   dated JSON values.
 - `unsavedChangesGuard` / `AbstractUnsavedChangesComponent` — route
-  guard pair for unsaved-changes confirmation.
-- `PageTitleStrategy` — sets the page title from route data.
+  guard pair for unsaved-changes confirmation; the guard needs
+  `withDialogs()` or `provideCoreFormly()`.
+- `PageTitleStrategy` — sets the page title from route data, registered
+  by the `withPageTitle()` feature of `provideCore()`.
 
 ### Translate
 

@@ -14,6 +14,8 @@ import {
   provideCore,
   RecordService,
   TranslateLanguageService,
+  withDialogs,
+  withPageTitle,
 } from '@rero/ng-core';
 import { withBarcodeScanner } from '@rero/ng-core/barcode-scanner';
 import { provideCoreFormly, RemoteAutocompleteService } from '@rero/ng-core/editor';
@@ -29,7 +31,7 @@ import { AppTranslateLanguageService } from './service/app-translate-language.se
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideCore(withBarcodeScanner()),
+    provideCore(withBarcodeScanner(), withDialogs(), withPageTitle()),
     provideCoreFormly(),
     provideRouter(routes, withRouterConfig({ canceledNavigationResolution: 'computed' })),
     provideHttpClient(withInterceptors([httpPendingInterceptor])),

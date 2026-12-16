@@ -12,6 +12,9 @@ import { DialogComponent } from '../component/dialog/dialog.component';
  * When this guard is configured, it intercepts the form output without
  * saving or undoing changes, and displays a confirmation modal.
  *
+ * It opens the modal with the dialog service of Optimus UI: register
+ * withDialogs() in provideCore(), or provideCoreFormly().
+ *
  * Route definition configuration
  * { path: 'foo/bar', canDeactivate: [unsavedChangesGuard] },
  *
