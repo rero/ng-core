@@ -43,15 +43,24 @@ export const CounterStore = signalStore(
 applications that do not use them leave their code and dependencies out:
 
 ```typescript
-import { provideCore } from '@rero/ng-core';
+import { provideCore, withDialogs, withPageTitle } from '@rero/ng-core';
 import { withBarcodeScanner } from '@rero/ng-core/barcode-scanner';
 import { provideCoreFormly } from '@rero/ng-core/editor';
 
 providers: [
-  provideCore(withBarcodeScanner()), // features: { kind, providers }
+  provideCore(
+    withDialogs(), // DialogService, for unsavedChangesGuard and the app dialogs
+    withPageTitle(), // PageTitleStrategy: `Route title | Project title`
+    withBarcodeScanner(),
+  ), // features: { kind, providers }
   provideCoreFormly(), // only for the applications displaying forms
 ];
 ```
+
+The core itself is the translate service and the Optimus UI message and
+confirmation services. Never add a provider to `provideCore()` that pulls
+a component in the bundle (as `DialogService` pulls the dynamic dialog):
+make it a feature, or provide it in the component that needs it.
 
 `provideCoreFormly()` can also be registered in the `providers` of a route, as
 `ngCoreEditorRoutes` does, so the editor and Formly are loaded lazily.
