@@ -16,7 +16,7 @@ import {
   ReadMoreComponent,
   TranslateLanguagePipe,
 } from '@rero/ng-core';
-import { BarcodeScannerComponent } from '@rero/ng-core/barcode-scanner';
+import { BarcodeScannerComponent } from '@rero/ng-core/barcode-scanner/component';
 import { KatexDirective } from '@rero/ng-core/katex';
 import { NgxSpinnerService } from 'ngx-spinner';
 

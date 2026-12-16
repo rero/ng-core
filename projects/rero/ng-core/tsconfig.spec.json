@@ -7,6 +7,7 @@
     "paths": {
       "@rero/ng-core": ["./src/public-api.ts"],
       "@rero/ng-core/barcode-scanner": ["./barcode-scanner/src/public-api.ts"],
+      "@rero/ng-core/barcode-scanner/component": ["./barcode-scanner/component/src/public-api.ts"],
       "@rero/ng-core/editor": ["./editor/src/public-api.ts"],
       "@rero/ng-core/katex": ["./katex/src/public-api.ts"]
     }
