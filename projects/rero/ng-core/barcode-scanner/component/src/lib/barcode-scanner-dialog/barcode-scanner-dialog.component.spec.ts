@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { DynamicDialogRef } from '@openng/optimus-ui/dynamicdialog';
 
 import { BarcodeScannerDialogComponent, zxingWasmUrl } from './barcode-scanner-dialog.component';
@@ -26,7 +26,7 @@ describe('BarcodeScannerDialogComponent', () => {
       imports: [BarcodeScannerDialogComponent],
       providers: [
         { provide: DynamicDialogRef, useValue: { close: vi.fn() } },
-        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       ],
     });
   });

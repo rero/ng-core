@@ -126,20 +126,23 @@ expect(...);
 - `query(selector)` → single `DebugElement` (null if not found)
 - `queryAll(selector)` → `DebugElement[]` — use for `toHaveLength(N)` assertions
 
-## @ngx-translate/core in tests
+## Transloco in tests
 
-`@ngx-translate/core` v18 is standalone-only — `TranslateModule` no longer
-exists. Register translation via `provideTranslateService()` in `providers`,
-not via `imports`:
+Register Transloco with `provideCoreTranslateTesting(translations?, lang?)`
+(from `@rero/ng-core`, or the relative path inside the main entry): its
+translations are synchronous and loaded beforehand, without HTTP request.
 
 ```ts
 TestBed.configureTestingModule({
   imports: [MyStandaloneComponent],
-  providers: [provideTranslateService()],
+  providers: [provideCoreTranslateTesting({ fr: { Search: 'Rechercher' } })],
 });
+TestBed.inject(TranslocoService).setActiveLang('fr');
 ```
 
-`TranslateService.setDefaultLang()` was removed — use `setFallbackLang()`
-instead. `TranslateService.currentLoader` is `protected` — inject
-`TranslateLoader` directly via `TestBed.inject(TranslateLoader)` instead of
-reading it off the service instance.
+A missing key renders as itself. Give the translations through the helper
+rather than `TranslocoService.setTranslation()`: a language missing from the
+available languages of Transloco can be resolved as a scope (`fr.Key`).
+
+`provideCore()` loads the default language at startup: a spec using it with
+`HttpTestingController` answers these requests.

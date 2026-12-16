@@ -3,7 +3,7 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { getTestBed, TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 import { firstValueFrom, of } from 'rxjs';
 
 import type { Error as CoreError } from '../../../core/component/error/error.interface';
@@ -28,7 +28,7 @@ describe('RecordService', () => {
         { provide: ApiService, useValue: apiServiceSpy },
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
-        provideTranslateService(),
+        provideCoreTranslateTesting(),
       ],
     });
 

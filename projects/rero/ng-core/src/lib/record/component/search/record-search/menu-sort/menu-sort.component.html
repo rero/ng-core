@@ -9,12 +9,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       @if (selectedOption()?.icon) {
         <i [ngClass]="selectedOption()?.icon"></i>
       } @else if (selectedOption()) {
-        {{ 'Sort by' | translate }}&nbsp;:
+        {{ 'Sort by' | transloco }}&nbsp;:
       }
       @if (selectedOption()?.label) {
-        {{ selectedOption()?.label | translate }}
+        {{ selectedOption()?.label | transloco }}
       } @else {
-        {{ 'Sort by' | translate }}&nbsp;…
+        {{ 'Sort by' | transloco }}&nbsp;…
       }
       <i class="fa-solid fa-caret-down"></i>
     </div>

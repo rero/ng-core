@@ -3,9 +3,10 @@
 import { NgClass } from '@angular/common';
 import { Component, inject, LOCALE_ID, model, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { FieldType, FieldTypeConfig, FormlyFieldProps, FormlyModule } from '@ngx-formly/core';
-import { _, TranslatePipe } from '@ngx-translate/core';
 import { DatePicker } from '@openng/optimus-ui/datepicker';
+import { _ } from '@rero/ng-core';
 import { DateTime } from 'luxon';
 import { Subscription } from 'rxjs';
 
@@ -61,7 +62,7 @@ export interface IDateTimePickerProps extends FormlyFieldProps {
       [minDate]="minDate"
       [numberOfMonths]="props.numberOfMonths"
       [panelStyleClass]="props.panelStyleClass"
-      [placeholder]="props.placeholder | translate"
+      [placeholder]="props.placeholder | transloco"
       [readonlyInput]="props.readonlyInput"
       [required]="props.required"
       selectionMode="single"
@@ -77,7 +78,7 @@ export interface IDateTimePickerProps extends FormlyFieldProps {
       [view]="props.view"
       [ngClass]="{ 'ng-invalid ng-dirty': showError }" />
   `,
-  imports: [DatePicker, FormlyModule, FormsModule, NgClass, TranslatePipe],
+  imports: [DatePicker, FormlyModule, FormsModule, NgClass, TranslocoPipe],
 })
 export class DatePickerComponent extends FieldType<FieldTypeConfig<IDateTimePickerProps>> implements OnInit, OnDestroy {
   protected locale = inject(LOCALE_ID);

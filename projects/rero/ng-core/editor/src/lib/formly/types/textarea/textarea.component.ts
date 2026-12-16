@@ -3,8 +3,8 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { AbstractControl, FormsModule, ReactiveFormsModule, ValidatorFn } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { FieldType, FieldTypeConfig, FormlyFieldProps, FormlyModule } from '@ngx-formly/core';
-import { TranslatePipe } from '@ngx-translate/core';
 import { Textarea } from '@openng/optimus-ui/textarea';
 
 import { NoLineBreaksDirective } from './no-line-breaks.directive';
@@ -37,7 +37,7 @@ interface ExtraTextAreaProps extends FormlyFieldProps {
         [ngTemplateOutletContext]="{
           limit: field.props.limitWords,
           count: countWords,
-          label: 'Number of words' | translate,
+          label: 'Number of words' | transloco,
         }"></ng-container>
     }
     @if (field.props.limitChars || field.props.displayChars) {
@@ -46,7 +46,7 @@ interface ExtraTextAreaProps extends FormlyFieldProps {
         [ngTemplateOutletContext]="{
           limit: field.props.limitChars,
           count: countChars,
-          label: 'Number of chars' | translate,
+          label: 'Number of chars' | transloco,
         }"></ng-container>
     }
     <ng-template #counter let-limit="limit" let-count="count" let-label="label">
@@ -65,7 +65,7 @@ interface ExtraTextAreaProps extends FormlyFieldProps {
     FormlyModule,
     NgClass,
     NgTemplateOutlet,
-    TranslatePipe,
+    TranslocoPipe,
     NoLineBreaksDirective,
   ],
 })

@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { inject, Service } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
+import { TranslocoService } from '@jsverse/transloco';
 import { FormlyFieldConfig } from '@ngx-formly/core';
-import { TranslateService } from '@ngx-translate/core';
 import { ApiService, JSONSchema7, RecordData, RecordService } from '@rero/ng-core';
 import { map } from 'rxjs';
 
 @Service()
 export class JSONSchemaService {
-  protected translateService: TranslateService = inject(TranslateService);
+  protected transloco = inject(TranslocoService);
   protected recordService: RecordService = inject(RecordService);
   protected apiService: ApiService = inject(ApiService);
 
@@ -103,7 +103,7 @@ export class JSONSchemaService {
           // this is useful for backend translation extraction
           field.validation.messages[key.replace(/Message$/, '')] = () =>
             // translate the validation messages coming from the JSONSchema
-            this.translateService.stream(msg);
+            this.transloco.selectTranslate(msg);
         }
       }
 
@@ -119,7 +119,7 @@ export class JSONSchemaService {
             const validatorExpression = {
               expression: (fc: UntypedFormControl) => expressionFn(fc),
               // translate the validation message coming form the JSONSchema
-              message: this.translateService.stream(validator.message),
+              message: this.transloco.selectTranslate(validator.message),
             };
             field.validators = field.validators !== undefined ? field.validators : {};
             field.validators[validatorKey] = validatorExpression;

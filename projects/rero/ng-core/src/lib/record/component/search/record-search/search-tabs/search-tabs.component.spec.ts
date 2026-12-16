@@ -4,8 +4,8 @@ import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
 import { TabsModule } from '@openng/optimus-ui/tabs';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { RecordSearchStore } from '../../store/record-search.store';
 import { SearchTabsComponent } from './search-tabs.component';
@@ -22,7 +22,7 @@ describe('SearchTabsComponent', () => {
         RecordSearchStore,
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
-        provideTranslateService(),
+        provideCoreTranslateTesting(),
       ],
     }).compileComponents();
 

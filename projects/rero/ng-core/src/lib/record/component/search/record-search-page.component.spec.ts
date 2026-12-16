@@ -4,7 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { RecordType } from '../../model';
@@ -94,7 +94,7 @@ describe('RecordSearchPageComponent', () => {
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: RecordUiService, useValue: mockRecordUiService },
         { provide: RecordService, useValue: mockRecordService },
-        provideTranslateService(),
+        provideCoreTranslateTesting(),
       ],
     }).compileComponents();
 

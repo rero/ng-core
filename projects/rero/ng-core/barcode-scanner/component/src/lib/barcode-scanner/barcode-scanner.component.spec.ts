@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
 import { DialogService, DynamicDialogRef } from '@openng/optimus-ui/dynamicdialog';
-import { CameraDetectionService } from '@rero/ng-core';
+import { CameraDetectionService, provideCoreTranslateTesting } from '@rero/ng-core';
 import { Subject } from 'rxjs';
 
 import { BarcodeScannerDialogComponent } from '../barcode-scanner-dialog/barcode-scanner-dialog.component';
@@ -33,7 +32,7 @@ describe('BarcodeScannerComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [BarcodeScannerComponent],
-      providers: [provideTranslateService(), { provide: CameraDetectionService, useValue: { hasCamera } }],
+      providers: [provideCoreTranslateTesting(), { provide: CameraDetectionService, useValue: { hasCamera } }],
     });
     // The component provides its own DialogService.
     TestBed.overrideComponent(BarcodeScannerComponent, {

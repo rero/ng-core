@@ -5,8 +5,8 @@ import { NgClass } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, ElementRef, inject, OnInit, signal, Signal, viewChild } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { FieldType, FieldTypeConfig, FormlyFieldProps } from '@ngx-formly/core';
-import { TranslatePipe } from '@ngx-translate/core';
 import { Button } from '@openng/optimus-ui/button';
 import { InputGroup } from '@openng/optimus-ui/inputgroup';
 import { InputGroupAddon } from '@openng/optimus-ui/inputgroupaddon';
@@ -88,7 +88,7 @@ interface PasswordGeneratorProps extends FormlyFieldProps {
       <p-inputGroupAddon class="core:flex">
         <p-button
           icon="fa-solid fa-arrows-rotate"
-          [title]="'Generate a new password' | translate"
+          [title]="'Generate a new password' | transloco"
           (click)="onClick()"
           severity="secondary"
           variant="text" />
@@ -96,7 +96,7 @@ interface PasswordGeneratorProps extends FormlyFieldProps {
       <p-inputGroupAddon>
         <p-button
           [icon]="type() === 'text' ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"
-          [title]="'Show or hide password' | translate"
+          [title]="'Show or hide password' | transloco"
           (click)="showHidePassword()"
           severity="secondary"
           variant="text" />
@@ -105,7 +105,7 @@ interface PasswordGeneratorProps extends FormlyFieldProps {
         <p-inputGroupAddon>
           <p-button
             [icon]="readonly() ? 'fa-solid fa-lock' : 'fa-solid fa-unlock-keyhole'"
-            [title]="'Edit mode' | translate"
+            [title]="'Edit mode' | transloco"
             (click)="onEdit()"
             severity="secondary"
             variant="text" />
@@ -114,11 +114,11 @@ interface PasswordGeneratorProps extends FormlyFieldProps {
     </p-inputGroup>
     @if (!showError && hasBeenGenerated()) {
       <div class="core:text-muted-color core:my-4">
-        {{ 'The password has been copied to the clipboard.' | translate }}
+        {{ 'The password has been copied to the clipboard.' | transloco }}
       </div>
     }
   `,
-  imports: [InputGroup, FormsModule, InputText, ReactiveFormsModule, NgClass, InputGroupAddon, TranslatePipe, Button],
+  imports: [InputGroup, FormsModule, InputText, ReactiveFormsModule, NgClass, InputGroupAddon, TranslocoPipe, Button],
 })
 export class PasswordGeneratorComponent extends FieldType<FieldTypeConfig<PasswordGeneratorProps>> implements OnInit {
   protected httpClient: HttpClient = inject(HttpClient);

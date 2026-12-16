@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { inject, Service } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
-import { from, Observable, switchMap } from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
+import { from, Observable, switchMap, tap } from 'rxjs';
 
 import { AppTranslateLanguageService } from './app-translate-language.service';
 import { AppUserService } from './app-user.service';
 
 @Service()
 export class AppInitializerService {
-  private translateService = inject(TranslateService);
+  private transloco = inject(TranslocoService);
   private userService = inject(AppUserService);
   private translateLanguageService = inject(AppTranslateLanguageService);
 
@@ -17,7 +17,7 @@ export class AppInitializerService {
     return this.userService.getUserInfo().pipe(
       switchMap((userInfo) => {
         const availableLanguages = userInfo.settings.availableLanguages.map((l) => l.code);
-        this.translateService.addLangs(availableLanguages);
+        this.transloco.setAvailableLangs(availableLanguages);
 
         return from(this.translateLanguageService.initialize()).pipe(
           switchMap(() => {
@@ -29,7 +29,8 @@ export class AppInitializerService {
                 ? browserLang
                 : (availableLanguages[0] ?? 'en');
 
-            return this.translateService.use(lang);
+            // setActiveLang() returns nothing: load the translations first.
+            return this.transloco.load(lang).pipe(tap(() => this.transloco.setActiveLang(lang)));
           }),
         );
       }),

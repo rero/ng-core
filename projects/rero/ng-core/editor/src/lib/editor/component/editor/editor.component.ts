@@ -18,9 +18,9 @@ import {
 } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormlyFieldConfig, FormlyFormOptions, FormlyModule } from '@ngx-formly/core';
 import { FormlyJsonschema } from '@ngx-formly/core/json-schema';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { Divider } from '@openng/optimus-ui/divider';
@@ -113,7 +113,7 @@ interface EditorRecordActionResult {
     AddFieldEditorComponent,
     FormlyModule,
     ErrorComponent,
-    TranslatePipe,
+    TranslocoPipe,
     UpperCaseFirstPipe,
   ],
 })
@@ -126,7 +126,7 @@ export class EditorComponent<TMetadata extends JsonObject = JsonObject>
   protected apiService: ApiService = inject(ApiService);
   protected route: ActivatedRoute = inject(ActivatedRoute);
   protected recordUiService: RecordUiService = inject(RecordUiService);
-  protected translateService: TranslateService = inject(TranslateService);
+  protected transloco = inject(TranslocoService);
   protected location: Location = inject(Location);
   protected jsonschemaService: JSONSchemaService = inject(JSONSchemaService);
   protected dialogService: DialogService = inject(DialogService);
@@ -450,18 +450,18 @@ export class EditorComponent<TMetadata extends JsonObject = JsonObject>
       const fields: string[] = [];
       Object.keys(this.form.controls).forEach((key: string) => {
         if (this.form.controls[key].status !== 'VALID') {
-          fields.push(this.translateService.instant(key));
+          fields.push(this.transloco.translate(key));
         }
       });
       let errorMessage = '';
       if (fields.length > 0) {
-        errorMessage += '\n' + this.translateService.instant('Field(s) in error: ');
+        errorMessage += '\n' + this.transloco.translate('Field(s) in error: ');
         errorMessage += fields.join(', ');
       }
       this.messageService.add({
         severity: 'error',
-        summary: this.translateService.instant(this.recordType()),
-        detail: this.translateService.instant('The form contains errors.') + errorMessage,
+        summary: this.transloco.translate(this.recordType()),
+        detail: this.transloco.translate('The form contains errors.') + errorMessage,
         sticky: true,
         closable: true,
       });
@@ -489,7 +489,7 @@ export class EditorComponent<TMetadata extends JsonObject = JsonObject>
           return this._handleError(error);
         }),
         map((record) => {
-          return { record, action: 'update' as const, message: this.translateService.instant('Record updated.') };
+          return { record, action: 'update' as const, message: this.transloco.translate('Record updated.') };
         }),
         finalize(() => {
           if (keepDisabled) this._keepDisabled.set(true);
@@ -499,7 +499,7 @@ export class EditorComponent<TMetadata extends JsonObject = JsonObject>
       recordAction$ = this.recordService.create(this.recordType(), this.preCreateRecord(data)).pipe(
         catchError((error) => this._handleError(error)),
         map((record) => {
-          return { record, action: 'create' as const, message: this.translateService.instant('Record created.') };
+          return { record, action: 'create' as const, message: this.transloco.translate('Record created.') };
         }),
       );
     }
@@ -508,8 +508,8 @@ export class EditorComponent<TMetadata extends JsonObject = JsonObject>
       recordAction$.subscribe((result) => {
         this.messageService.add({
           severity: 'success',
-          summary: this.translateService.instant(this.recordType()),
-          detail: this.translateService.instant(result.message),
+          summary: this.transloco.translate(this.recordType()),
+          detail: this.transloco.translate(result.message),
           life: CONFIG.MESSAGE_LIFE,
         });
         this.recordUiService.redirectAfterSave(
@@ -528,7 +528,7 @@ export class EditorComponent<TMetadata extends JsonObject = JsonObject>
   /** Save the current editor content as a template */
   saveAsTemplate(): void {
     this.ref = this.dialogService.open(SaveTemplateFormComponent, {
-      header: this.translateService.instant('Save as template'),
+      header: this.transloco.translate('Save as template'),
       width: '40vw',
     });
     this._subscribers.add(
@@ -552,8 +552,8 @@ export class EditorComponent<TMetadata extends JsonObject = JsonObject>
                 const editorSettings = this.editorSettings();
                 this.messageService.add({
                   severity: 'success',
-                  summary: this.translateService.instant(editorSettings.template.recordType),
-                  detail: this.translateService.instant('Record created.'),
+                  summary: this.transloco.translate(editorSettings.template.recordType),
+                  detail: this.transloco.translate('Record created.'),
                   life: CONFIG.MESSAGE_LIFE,
                 });
                 this.recordUiService.redirectAfterSave<TemplateMetadata>(
@@ -569,7 +569,7 @@ export class EditorComponent<TMetadata extends JsonObject = JsonObject>
                 this.loadingChange.emit(false);
                 this.messageService.add({
                   severity: 'error',
-                  summary: this.translateService.instant(this.editorSettings().template.recordType),
+                  summary: this.transloco.translate(this.editorSettings().template.recordType),
                   detail: error.title,
                   sticky: true,
                   closable: true,
@@ -606,7 +606,7 @@ export class EditorComponent<TMetadata extends JsonObject = JsonObject>
    */
   showLoadTemplateDialog(): void {
     this.dialogService.open(LoadTemplateFormComponent, {
-      header: this.translateService.instant('Load from template'),
+      header: this.transloco.translate('Load from template'),
       focusOnShow: false,
       width: '50vw',
       position: 'top',
@@ -773,8 +773,8 @@ export class EditorComponent<TMetadata extends JsonObject = JsonObject>
     if (error.status === 409 || error.status === 412) {
       this.messageService.add({
         severity: 'warn',
-        summary: this.translateService.instant('Record conflict'),
-        detail: this.translateService.instant(
+        summary: this.transloco.translate('Record conflict'),
+        detail: this.transloco.translate(
           'This record has been modified by another user. Please reload the page — your local changes will be lost.',
         ),
         sticky: true,
@@ -783,8 +783,8 @@ export class EditorComponent<TMetadata extends JsonObject = JsonObject>
     } else {
       this.messageService.add({
         severity: 'error',
-        summary: this.translateService.instant(error.title),
-        detail: this.translateService.instant('Server error.'),
+        summary: this.transloco.translate(error.title),
+        detail: this.transloco.translate('Server error.'),
         sticky: true,
         closable: true,
       });
@@ -839,7 +839,7 @@ export class EditorComponent<TMetadata extends JsonObject = JsonObject>
       this.saveAlternatives.update((items) => [
         ...items,
         {
-          label: this.translateService.instant('Save as template') + '…',
+          label: this.transloco.translate('Save as template') + '…',
           command: () => this.saveAsTemplate(),
         },
       ]);
@@ -858,8 +858,8 @@ export class EditorComponent<TMetadata extends JsonObject = JsonObject>
         map((record) => {
           this.messageService.add({
             severity: 'success',
-            summary: this.translateService.instant('Template'),
-            detail: this.translateService.instant('Template loaded'),
+            summary: this.transloco.translate('Template'),
+            detail: this.transloco.translate('Template loaded'),
             life: CONFIG.MESSAGE_LIFE,
           });
           return {
@@ -899,8 +899,8 @@ export class EditorComponent<TMetadata extends JsonObject = JsonObject>
         if (typeof data.result === 'object' && data.result !== null && data.result.can === false) {
           this.messageService.add({
             severity: 'error',
-            summary: this.translateService.instant(this.recordType()),
-            detail: this.translateService.instant('You cannot update this record'),
+            summary: this.transloco.translate(this.recordType()),
+            detail: this.transloco.translate('You cannot update this record'),
             sticky: true,
             closable: true,
           });

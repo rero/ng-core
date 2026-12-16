@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Component, computed, inject } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Ripple } from '@openng/optimus-ui/ripple';
 import { Tab, TabList, Tabs } from '@openng/optimus-ui/tabs';
 
@@ -10,7 +10,7 @@ import { RecordSearchStore } from '../../store/record-search.store';
 @Component({
   selector: 'ng-core-search-tabs',
   templateUrl: './search-tabs.component.html',
-  imports: [Tabs, TabList, Ripple, Tab, TranslatePipe],
+  imports: [Tabs, TabList, Ripple, Tab, TranslocoPipe],
 })
 export class SearchTabsComponent {
   private store = inject(RecordSearchStore);

@@ -3,10 +3,11 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { MenuModule } from '@openng/optimus-ui/menu';
 
+import { provideCoreTranslateTesting } from '../../../../../translate/testing/translate-testing';
 import { RecordSearchStore } from '../../store/record-search.store';
 import { MenuSortComponent } from './menu-sort.component';
 
@@ -23,7 +24,7 @@ const SORT_OPTIONS_ORDER = [
 describe('MenuSortComponent', () => {
   let component: MenuSortComponent;
   let fixture: ComponentFixture<MenuSortComponent>;
-  let translateService: TranslateService;
+  let transloco: TranslocoService;
   let store: InstanceType<typeof RecordSearchStore>;
 
   beforeEach(async () => {
@@ -33,17 +34,13 @@ describe('MenuSortComponent', () => {
         RecordSearchStore,
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
-        provideTranslateService(),
+        provideCoreTranslateTesting({
+          fr: { 'Date start': 'Date de début', 'Date end': 'Date de fin', Available: 'Disponibilité' },
+        }),
       ],
     }).compileComponents();
 
-    translateService = TestBed.inject(TranslateService);
-    translateService.use('en');
-    translateService.setTranslation('fr', {
-      'Date start': 'Date de début',
-      'Date end': 'Date de fin',
-      Available: 'Disponibilité',
-    });
+    transloco = TestBed.inject(TranslocoService);
 
     store = TestBed.inject(RecordSearchStore);
     store.updateRouteConfig({
@@ -105,7 +102,7 @@ describe('MenuSortComponent', () => {
     expect(component.options()[1].label).toEqual('Date end');
     expect(component.options()[2].label).toEqual('Date start');
     // French after switch language
-    translateService.use('fr');
+    transloco.setActiveLang('fr');
     expect(component.options()[0].label).toEqual('Date de début');
     expect(component.options()[1].label).toEqual('Date de fin');
     expect(component.options()[2].label).toEqual('Disponibilité');

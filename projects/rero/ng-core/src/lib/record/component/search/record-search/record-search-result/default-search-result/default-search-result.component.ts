@@ -3,7 +3,7 @@
 import { JsonPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Button } from '@openng/optimus-ui/button';
 
 import { RecordData } from '../../../../../../model';
@@ -18,14 +18,14 @@ import { DetailUrl, ResultItem } from '../../../../../model/result-item.interfac
     @if (detailUrl()) {
       <div class="core:my-4">
         @if (detailUrl()?.external === false) {
-          <p-button outlined icon="pi pi-eye" [label]="'Show' | translate" [routerLink]="detailUrl()?.link" />
+          <p-button outlined icon="pi pi-eye" [label]="'Show' | transloco" [routerLink]="detailUrl()?.link" />
         } @else {
-          <p-button outlined icon="pi pi-eye" [label]="'Show' | translate" (click)="openLink()" />
+          <p-button outlined icon="pi pi-eye" [label]="'Show' | transloco" (click)="openLink()" />
         }
       </div>
     }
   `,
-  imports: [Button, RouterLink, JsonPipe, TranslatePipe],
+  imports: [Button, RouterLink, JsonPipe, TranslocoPipe],
 })
 export class DefaultSearchResultComponent implements ResultItem {
   // Record data.

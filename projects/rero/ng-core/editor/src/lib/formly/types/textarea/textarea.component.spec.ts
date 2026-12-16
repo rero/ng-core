@@ -3,7 +3,7 @@
 
 import { FormlyFieldConfig, FormlyModule } from '@ngx-formly/core';
 import { createFieldComponent } from '@ngx-formly/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { TextareaFieldComponent } from './textarea.component';
 
@@ -15,7 +15,7 @@ const renderComponent = (field: FormlyFieldConfig) =>
         types: [{ name: 'textarea', component: TextareaFieldComponent }],
       }),
     ],
-    providers: [provideTranslateService()],
+    providers: [provideCoreTranslateTesting()],
   });
 
 describe('TextareaFieldComponent', () => {

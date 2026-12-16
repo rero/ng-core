@@ -8,8 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <div class="core:flex core:justify-between core:items-center">
         @if (rootField()) {
           <legend>
-            <span class="core:text-2xl" [pTooltip]="description() | translate" tooltipPosition="top">
-              {{ title() || recordType() | ucfirst | translate }}
+            <span class="core:text-2xl" [pTooltip]="description() | transloco" tooltipPosition="top">
+              {{ title() || recordType() | ucfirst | transloco }}
             </span>
           </legend>
         }
@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           @if (canLoadTemplate()) {
             <p-button
               id="editor-load-template-button"
-              [label]="'Load template…' | translate"
+              [label]="'Load template…' | transloco"
               [outlined]="true"
               icon="fa-solid fa-upload"
               (onClick)="showLoadTemplateDialog()" />
@@ -26,7 +26,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           <!-- cancel button -->
           <p-button
             id="editor-cancel-button"
-            [label]="'Cancel' | translate"
+            [label]="'Cancel' | transloco"
             icon="fa-solid fa-xmark"
             [outlined]="true"
             severity="danger"
@@ -40,14 +40,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           <p-button
             type="submit"
             id="editor-save-button"
-            [label]="'Save' | translate"
+            [label]="'Save' | transloco"
             [disabled]="isSaving()"
             [hidden]="saveAlternatives().length > 0" />
           <!-- END TODO -->
           @if (saveAlternatives().length > 0) {
             <p-splitButton
               id="editor-save-button-split"
-              [label]="'Save' | translate"
+              [label]="'Save' | transloco"
               (onClick)="submit()"
               [model]="saveAlternatives()"
               [disabled]="isSaving()" />
@@ -81,7 +81,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           <div
             class="core:text-sm core:hidden core:lg:block core:flex core:top-18 core:sticky core:flex-[0_0_250px] core:h-[calc(100dvh-(--spacing(18)))] core:overflow-y-auto core:flex-col core:gap-2">
             <ng-content select="[beforeTableOfContent]"></ng-content>
-            <span class="core:font-bold" for="addField">{{ 'Jump to' | translate }}</span>
+            <span class="core:font-bold" for="addField">{{ 'Jump to' | transloco }}</span>
             <ul class="core:ml-2 core:pl-0 core:list-none">
               @for (f of tocFields(); track f.key) {
                 <li class="core:mb-1">
@@ -92,7 +92,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                     tabindex="0"
                     (click)="setFocus($event, f)"
                     (keydown.enter)="setFocus($event, f)"
-                    >{{ f.props?.label | translate }}</span
+                    >{{ f.props?.label | transloco }}</span
                   >
                 </li>
               }

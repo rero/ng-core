@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Location } from '@angular/common';
 import { Component, inject, input, output } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 
@@ -13,7 +13,7 @@ import { RecordActionEvent } from './record-action-event.interface';
 @Component({
   selector: 'ng-core-detail-button',
   templateUrl: './detail-button.component.html',
-  imports: [Button, Tooltip, TranslatePipe],
+  imports: [Button, Tooltip, TranslocoPipe],
 })
 export class DetailButtonComponent {
   // Inject

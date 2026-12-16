@@ -1,14 +1,15 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoService } from '@jsverse/transloco';
 import { FormlyFieldConfig } from '@ngx-formly/core';
-import { TranslateService } from '@ngx-translate/core';
 import { MenuItem } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { TieredMenu } from '@openng/optimus-ui/tieredmenu';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { CoreLocaleService } from '@rero/ng-core';
 import { merge, of, switchMap } from 'rxjs';
 
 import { DropdownLabelEditorComponent } from '../dropdown-label-editor/dropdown-label-editor.component';
@@ -19,21 +20,21 @@ import { DropdownLabelEditorComponent } from '../dropdown-label-editor/dropdown-
   imports: [NgTemplateOutlet, DropdownLabelEditorComponent, Button, TieredMenu, Tooltip],
 })
 export class LabelComponent {
-  protected translateService: TranslateService = inject(TranslateService);
-  private destroyRef = inject(DestroyRef);
+  protected transloco = inject(TranslocoService);
+  private readonly localeService = inject(CoreLocaleService);
 
   // Current field
   readonly field = input.required<FormlyFieldConfig>();
 
   items = signal<MenuItem[]>([]);
 
-  // Subscribes to translate.stream() so the label re-renders on language change
+  // Subscribes to translate.selectTranslate() so the label re-renders on language change
   // in zoneless mode. switchMap re-subscribes when field() changes.
   readonly label = toSignal(
     toObservable(this.field).pipe(
       switchMap((field) => {
         const untranslated = field.props?.['untranslatedLabel'] ?? field.props?.label;
-        return untranslated ? this.translateService.stream(untranslated) : of('');
+        return untranslated ? this.transloco.selectTranslate(untranslated) : of('');
       }),
     ),
     { initialValue: '' },
@@ -104,8 +105,11 @@ export class LabelComponent {
       onCleanup(() => subs.forEach((fn) => fn()));
     });
 
-    // Update items on language change.
-    this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.updateItems());
+    // Update items on language change, once its translations are loaded.
+    effect(() => {
+      this.localeService.lang();
+      untracked(() => this.updateItems());
+    });
   }
 
   private _updateCanRemove(): void {
@@ -159,7 +163,7 @@ export class LabelComponent {
             f.props.untranslatedLabel = f.props.label;
           }
           return {
-            label: this.translateService.instant(f.props.untranslatedLabel),
+            label: this.transloco.translate(f.props.untranslatedLabel),
             command: () => this.show(f),
           };
         }),

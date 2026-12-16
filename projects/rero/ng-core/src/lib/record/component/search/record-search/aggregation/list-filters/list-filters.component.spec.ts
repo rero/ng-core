@@ -3,15 +3,14 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
+import { provideCoreTranslateTesting } from '../../../../../../translate/testing/translate-testing';
 import { RecordSearchStore } from '../../../store/record-search.store';
 import { ListFiltersComponent } from './list-filters.component';
 
 describe('ListFiltersComponent', () => {
   let component: ListFiltersComponent;
   let fixture: ComponentFixture<ListFiltersComponent>;
-  let translateService: TranslateService;
   let store: InstanceType<typeof RecordSearchStore>;
 
   beforeEach(async () => {
@@ -21,10 +20,9 @@ describe('ListFiltersComponent', () => {
         RecordSearchStore,
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
-        provideTranslateService(),
+        provideCoreTranslateTesting({ en: { docmaintype_article: 'Article', docmaintype_series: 'Serial' } }),
       ],
     }).compileComponents();
-    translateService = TestBed.inject(TranslateService);
     store = TestBed.inject(RecordSearchStore);
   });
 
@@ -33,11 +31,6 @@ describe('ListFiltersComponent', () => {
     store.updateAggregationsFilter('document_type', ['docmaintype_article', 'docmaintype_series']);
     store.updateAggregationsFilter('year', ['1745--2050']);
     store.updateAggregationsFilter('range', ['1704099600000--1714550400000']);
-    translateService.setTranslation('en', {
-      docmaintype_article: 'Article',
-      docmaintype_series: 'Serial',
-    });
-    translateService.use('en');
     fixture = TestBed.createComponent(ListFiltersComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

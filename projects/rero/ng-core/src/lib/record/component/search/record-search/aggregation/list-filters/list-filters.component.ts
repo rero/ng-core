@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { AsyncPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Observable, of, shareReplay } from 'rxjs';
 
 import { Bucket } from '../../../../../../model';
+import { CoreLocaleService } from '../../../../../../translate/service/locale/locale.service';
 import { RecordSearchStore } from '../../../store/record-search.store';
 
 export interface IFilter {
@@ -19,10 +20,11 @@ export interface IFilter {
 @Component({
   selector: 'ng-core-list-filters',
   templateUrl: './list-filters.component.html',
-  imports: [AsyncPipe, TranslatePipe, Tag],
+  imports: [AsyncPipe, TranslocoPipe, Tag],
 })
 export class ListFiltersComponent {
-  protected translateService: TranslateService = inject(TranslateService);
+  protected transloco = inject(TranslocoService);
+  private localeService = inject(CoreLocaleService);
   protected store = inject(RecordSearchStore);
 
   // Filters to hide
@@ -56,7 +58,7 @@ export class ListFiltersComponent {
             const regex = /\d{13,}--\d{13,}/;
             if (regex.test(value)) {
               const [min, max] = value.split('--');
-              const currentLang = this.translateService.getCurrentLang() ?? undefined;
+              const currentLang = this.localeService.lang();
               const dateMin = new Intl.DateTimeFormat(currentLang).format(+min);
               const dateMax = new Intl.DateTimeFormat(currentLang).format(+max);
               filters.push({ key: value, aggregationKey: filter.key, name: `${dateMin} - ${dateMax}` });
@@ -83,7 +85,7 @@ export class ListFiltersComponent {
             ? processFn(filter).pipe(shareReplay(1))
             : filter.name
               ? of(filter.name)
-              : this.translateService.stream(filter.key)
+              : this.transloco.selectTranslate(filter.key)
         ) as Observable<string>;
       }
     });

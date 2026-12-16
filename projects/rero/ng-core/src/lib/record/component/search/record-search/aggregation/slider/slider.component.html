@@ -26,13 +26,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   @if (hasQueryParam()) {
     <p-button
       size="small"
-      [label]="'Clear' | translate"
+      [label]="'Clear' | transloco"
       [outlined]="true"
       (onClick)="$event.preventDefault(); clearFilter()" />
   }
   <p-button
     size="small"
-    [label]="'Apply' | translate"
+    [label]="'Apply' | transloco"
     [outlined]="true"
     (onClick)="$event.preventDefault(); updateFilter()" />
 </div>

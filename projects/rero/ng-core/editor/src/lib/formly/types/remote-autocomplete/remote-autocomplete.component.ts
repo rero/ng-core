@@ -15,13 +15,13 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FieldType, FieldTypeConfig, FormlyAttributes, FormlyFieldProps } from '@ngx-formly/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AutoComplete, AutoCompleteCompleteEvent, AutoCompleteSelectEvent } from '@openng/optimus-ui/autocomplete';
 import { Button } from '@openng/optimus-ui/button';
 import { Select, SelectChangeEvent } from '@openng/optimus-ui/select';
 import { CONFIG, removeChars } from '@rero/ng-core';
-import { map, of, shareReplay, startWith, Subject, switchMap } from 'rxjs';
+import { map, of, shareReplay, Subject, switchMap } from 'rxjs';
 
 import { TranslateLabelService } from '../../service/translate-label.service';
 import { IQuery, IQueryOptions, IRemoteAutoCompleteFilter, IValueSelect } from './remote-autocomplete.interface';
@@ -57,7 +57,7 @@ export interface IRemoteAutoCompleteProps extends FormlyFieldProps {
             [ngModelOptions]="{ standalone: true }"
             (onChange)="changeFilter($event)">
             <ng-template let-selected #selectedItem>
-              {{ selected.untranslatedLabel | translate }}
+              {{ selected.untranslatedLabel | transloco }}
             </ng-template>
           </p-select>
         }
@@ -100,13 +100,13 @@ export interface IRemoteAutoCompleteProps extends FormlyFieldProps {
       }
     </div>
   `,
-  imports: [NgClass, Select, FormsModule, FormlyAttributes, AutoComplete, Button, TranslatePipe],
+  imports: [NgClass, Select, FormsModule, FormlyAttributes, AutoComplete, Button, TranslocoPipe],
 })
 export class RemoteAutocompleteComponent
   extends FieldType<FieldTypeConfig<IRemoteAutoCompleteProps>>
   implements OnInit, AfterViewInit
 {
-  protected translateService: TranslateService = inject(TranslateService);
+  protected transloco = inject(TranslocoService);
   protected remoteAutocompleteService = inject(RemoteAutocompleteService);
   protected route = inject(ActivatedRoute);
   protected translateLabelService: TranslateLabelService = inject(TranslateLabelService);
@@ -154,8 +154,7 @@ export class RemoteAutocompleteComponent
     const options$ = (this.props.filters?.options ?? of([])).pipe(shareReplay(1));
     this.optionValues = runInInjectionContext(this.injector, () =>
       toSignal(
-        this.translateService.onLangChange.pipe(
-          startWith(null),
+        this.transloco.selectTranslation().pipe(
           switchMap(() => options$),
           map((options: any) => this.translateLabelService.translateLabel(options)),
         ),

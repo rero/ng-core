@@ -5,9 +5,9 @@ import { CommonModule } from '@angular/common';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideTranslateService } from '@ngx-translate/core';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { TooltipModule } from '@openng/optimus-ui/tooltip';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { DetailButtonComponent } from './detail-button.component';
 
@@ -21,7 +21,7 @@ describe('DetailButtonComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [CommonModule, ButtonModule, TooltipModule, DetailButtonComponent],
-      providers: [provideTranslateService()],
+      providers: [provideCoreTranslateTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DetailButtonComponent);

@@ -4,13 +4,13 @@ import { NgClass } from '@angular/common';
 import { Component, computed, inject, Injector, OnInit, Signal, signal, Type } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FieldType, FieldTypeConfig, FormlyFieldConfig, FormlyFieldProps, FormlyModule } from '@ngx-formly/core';
 import { FormlyFieldSelectProps, FormlySelectOption } from '@ngx-formly/core/select';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { OverlayOptions } from '@openng/optimus-ui/api';
 import { MultiSelect } from '@openng/optimus-ui/multiselect';
 import { CONFIG } from '@rero/ng-core';
-import { combineLatest, map, Observable, of, startWith } from 'rxjs';
+import { combineLatest, map, Observable, of } from 'rxjs';
 
 import { TranslateLabelService } from '../../service/translate-label.service';
 import { fixOverlayTouchScroll } from '../../utils/overlay-scroll-fix';
@@ -73,7 +73,7 @@ export interface FormlyMultiSelectFieldConfig extends FormlyFieldConfig<IMultiSe
       optionLabel="label"
       optionValue="value"
       [panelStyleClass]="props.panelStyleClass"
-      [placeholder]="props.placeholder | translate"
+      [placeholder]="props.placeholder | transloco"
       [required]="props.required"
       [showClear]="!props.required"
       [class]="props.styleClass || ''"
@@ -96,7 +96,7 @@ export interface FormlyMultiSelectFieldConfig extends FormlyFieldConfig<IMultiSe
           </div>
         }
         @if (!items || items.length === 0) {
-          <div>{{ props.placeholder | translate }}</div>
+          <div>{{ props.placeholder | transloco }}</div>
         }
       </ng-template>
       <ng-template let-item #item>
@@ -113,12 +113,12 @@ export interface FormlyMultiSelectFieldConfig extends FormlyFieldConfig<IMultiSe
       </ng-template>
     </p-multiSelect>
   `,
-  imports: [MultiSelect, FormsModule, ReactiveFormsModule, FormlyModule, NgClass, TranslatePipe],
+  imports: [MultiSelect, FormsModule, ReactiveFormsModule, FormlyModule, NgClass, TranslocoPipe],
   providers: [TranslateLabelService],
 })
 export class MultiSelectComponent extends FieldType<FieldTypeConfig<IMultiSelectProps>> implements OnInit {
   private injector: Injector = inject(Injector);
-  private translateService: TranslateService = inject(TranslateService);
+  private transloco = inject(TranslocoService);
   private translateLabelService: TranslateLabelService = inject(TranslateLabelService);
 
   optionValues: Signal<NgCoreMultiSelectOption[]> = signal([]);
@@ -162,7 +162,7 @@ export class MultiSelectComponent extends FieldType<FieldTypeConfig<IMultiSelect
     }
 
     const optionsObs = this.props.options ?? of([]);
-    const langChangeObs = this.translateService.onLangChange.pipe(startWith(null));
+    const langChangeObs = this.transloco.selectTranslation();
     this.optionValues = toSignal(
       combineLatest([optionsObs, langChangeObs]).pipe(
         map(([options]) => this.translateLabelService.translateLabel(options)),

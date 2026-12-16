@@ -5,10 +5,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FieldType, FormlyFieldConfig, FormlyModule } from '@ngx-formly/core';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { MessageService } from '@openng/optimus-ui/api';
 import { DialogService } from '@openng/optimus-ui/dynamicdialog';
-import { RecordService, RecordUiService } from '@rero/ng-core';
+import { provideCoreTranslateTesting, RecordService, RecordUiService } from '@rero/ng-core';
 import { of } from 'rxjs';
 
 import { EditorComponent } from './editor.component';
@@ -83,13 +82,12 @@ describe('EditorComponent', () => {
         }),
       ],
       providers: [
-        TranslateService,
         { provide: RecordService, useValue: recordService },
         { provide: RecordUiService, useValue: recordUiServiceSpy },
         { provide: ActivatedRoute, useValue: routeSpy },
         DialogService,
         MessageService,
-        provideTranslateService(),
+        provideCoreTranslateTesting(),
       ],
     });
   });

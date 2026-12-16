@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { DynamicDialogRef } from '@openng/optimus-ui/dynamicdialog';
 import { Message } from '@openng/optimus-ui/message';
 import { CoreConfigService } from '@rero/ng-core';
@@ -30,7 +30,7 @@ export function zxingWasmUrl(path: string, assetsUrl: string): string {
   `,
 })
 export class BarcodeScannerDialogComponent {
-  private readonly translateService = inject(TranslateService);
+  private readonly transloco = inject(TranslocoService);
   private readonly coreConfigService = inject(CoreConfigService);
   private readonly dynamicDialogRef = inject(DynamicDialogRef);
   private readonly videoElement = viewChild.required<ElementRef<HTMLVideoElement>>('video');
@@ -81,14 +81,14 @@ export class BarcodeScannerDialogComponent {
     switch (name) {
       case 'NotAllowedError':
       case 'SecurityError':
-        return this.translateService.instant('Camera access denied');
+        return this.transloco.translate('Camera access denied');
       case 'NotFoundError':
       case 'OverconstrainedError':
-        return this.translateService.instant('No camera found');
+        return this.transloco.translate('No camera found');
       case 'NotReadableError':
-        return this.translateService.instant('Camera is already in use');
+        return this.transloco.translate('Camera is already in use');
       default:
-        return this.translateService.instant('Unable to start the barcode scanner');
+        return this.transloco.translate('Unable to start the barcode scanner');
     }
   }
 

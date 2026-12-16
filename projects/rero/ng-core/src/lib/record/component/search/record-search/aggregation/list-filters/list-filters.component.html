@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         tabindex="0"
         role="button"
         [title]="label"
-        [attr.aria-label]="('Remove filter' | translate) + ' ' + label"
+        [attr.aria-label]="('Remove filter' | transloco) + ' ' + label"
         (click)="removeFilter(filter)"
         (keydown.enter)="removeFilter(filter)"
         (keydown.space)="$event.preventDefault(); removeFilter(filter)">

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <p-tabs [value]="currentType()" (valueChange)="selectType($event)">
     <p-tablist>
       @for (tab of typesInTabs(); track tab.key) {
-        <p-tab [value]="tab.key">{{ tab.label | translate }}</p-tab>
+        <p-tab [value]="tab.key">{{ tab.label | transloco }}</p-tab>
       }
     </p-tablist>
   </p-tabs>

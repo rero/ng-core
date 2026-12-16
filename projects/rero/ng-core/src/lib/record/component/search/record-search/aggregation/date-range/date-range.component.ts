@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Button } from '@openng/optimus-ui/button';
 import { DatePicker } from '@openng/optimus-ui/datepicker';
 import { Divider } from '@openng/optimus-ui/divider';
 
+import { CoreLocaleService } from '../../../../../../translate/service/locale/locale.service';
 import { RecordSearchStore } from '../../../store/record-search.store';
 
 export interface Filter {
@@ -18,11 +18,12 @@ export interface Filter {
 @Component({
   selector: 'ng-core-aggregation-date-range',
   templateUrl: './date-range.component.html',
-  imports: [DatePicker, FormsModule, Divider, Button, TranslatePipe],
+  imports: [DatePicker, FormsModule, Divider, Button, TranslocoPipe],
 })
 export class AggregationDateRangeComponent {
   protected store = inject(RecordSearchStore);
-  protected translateService: TranslateService = inject(TranslateService);
+  protected transloco = inject(TranslocoService);
+  private localeService = inject(CoreLocaleService);
 
   // COMPONENTS ATTRIBUTES ====================================================
   // Aggregation key
@@ -57,30 +58,29 @@ export class AggregationDateRangeComponent {
   });
 
   private readonly today = signal(new Date());
-  private readonly langChange = toSignal(this.translateService.onLangChange);
 
   readonly buttonConfig = computed(() => {
-    this.langChange(); // track language changes
+    this.localeService.lang(); // track language changes
     const today = this.today();
     return [
       {
         value: [new Date(new Date().setDate(today.getDate() - 31)), today],
-        label: this.translateService.instant('Last month'),
+        label: this.transloco.translate('Last month'),
       },
       {
         value: [new Date(new Date().setDate(today.getDate() - 366)), today],
-        label: this.translateService.instant('Last year'),
+        label: this.transloco.translate('Last year'),
       },
       {
         value: [
           new Date(today.getFullYear(), today.getMonth(), 1),
           new Date(today.getFullYear(), today.getMonth() + 1, 0),
         ],
-        label: this.translateService.instant('This month'),
+        label: this.transloco.translate('This month'),
       },
       {
         value: [new Date(today.getFullYear(), 0, 1), new Date(today.getFullYear() + 1, 0, 1)],
-        label: this.translateService.instant('This year'),
+        label: this.transloco.translate('This year'),
       },
     ];
   });

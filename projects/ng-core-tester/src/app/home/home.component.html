@@ -87,7 +87,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         </p-inputgroup-addon>
       </p-inputgroup>
     } @else {
-      {{ 'Not available on your device' | translate }}
+      {{ 'Not available on your device' | transloco }}
     }
   </div>
 </p-panel>
@@ -99,8 +99,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       [limit]="20"
       [katex]="true"
       [unit]="'char'"
-      [showMoreLabel]="'Show more' | translate"
-      [showLessLabel]="'Show less' | translate" />
+      [showMoreLabel]="'Show more' | transloco"
+      [showLessLabel]="'Show less' | transloco" />
   </div>
 </p-panel>
 

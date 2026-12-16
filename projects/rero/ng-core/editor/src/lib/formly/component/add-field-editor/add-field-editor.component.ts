@@ -12,13 +12,12 @@ import {
   viewChild,
   WritableSignal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormlyFieldConfig } from '@ngx-formly/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AutoComplete, AutoCompleteCompleteEvent, AutoCompleteSelectEvent } from '@openng/optimus-ui/autocomplete';
 import { Listbox } from '@openng/optimus-ui/listbox';
 import { SelectChangeEvent } from '@openng/optimus-ui/select';
-import { JsonObject } from '@rero/ng-core';
+import { CoreLocaleService, JsonObject } from '@rero/ng-core';
 
 import { EditorComponent } from '../../../editor/component/editor/editor.component';
 
@@ -28,12 +27,12 @@ import { EditorComponent } from '../../../editor/component/editor/editor.compone
 @Component({
   selector: 'ng-core-editor-add-field-editor',
   templateUrl: './add-field-editor.component.html',
-  imports: [AutoComplete, Listbox, TranslatePipe],
+  imports: [AutoComplete, Listbox, TranslocoPipe],
 })
 export class AddFieldEditorComponent<TMetadata extends JsonObject = JsonObject> implements OnInit {
-  protected translateService: TranslateService = inject(TranslateService);
+  protected transloco = inject(TranslocoService);
   private readonly injector = inject(Injector);
-  private readonly onLangChange = toSignal(this.translateService.onLangChange, { initialValue: null });
+  private readonly localeService = inject(CoreLocaleService);
 
   /** Instance of EditorComponent */
   readonly editorComponent = input.required<EditorComponent<TMetadata>>();
@@ -56,7 +55,7 @@ export class AddFieldEditorComponent<TMetadata extends JsonObject = JsonObject> 
   ngOnInit(): void {
     effect(
       () => {
-        this.onLangChange();
+        this.localeService.lang(); // track language changes
         this.fieldsTranslate(this.editorComponent().hiddenFields());
       },
       { injector: this.injector },
@@ -97,7 +96,7 @@ export class AddFieldEditorComponent<TMetadata extends JsonObject = JsonObject> 
       fields
         .map((field) => {
           if (field.props?.label) {
-            field.props.label = this.translateService.instant(field.props.untranslatedLabel);
+            field.props.label = this.transloco.translate(field.props.untranslatedLabel);
           }
           return field;
         })

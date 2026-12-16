@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Component, inject } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Button } from '@openng/optimus-ui/button';
 import { DynamicDialogConfig, DynamicDialogRef } from '@openng/optimus-ui/dynamicdialog';
 
@@ -14,17 +14,17 @@ import { Nl2brPipe } from '../../pipe/nl2br/nl2br.pipe';
       <div class="core:flex" [innerHtml]="config.data.body | nl2br"></div>
       <div class="core:flex core:justify-end core:gap-1">
         <p-button
-          [label]="config.data.cancelTitleButton || 'Cancel' | translate"
+          [label]="config.data.cancelTitleButton || 'Cancel' | transloco"
           severity="danger"
           [outlined]="true"
           (onClick)="cancel()" />
         @if (config.data.confirmButton) {
-          <p-button [label]="config.data.confirmTitleButton || 'OK' | translate" (onClick)="confirm()" />
+          <p-button [label]="config.data.confirmTitleButton || 'OK' | transloco" (onClick)="confirm()" />
         }
       </div>
     </div>
   `,
-  imports: [Button, TranslatePipe, Nl2brPipe],
+  imports: [Button, TranslocoPipe, Nl2brPipe],
 })
 export class DialogComponent {
   config: DynamicDialogConfig = inject(DynamicDialogConfig);

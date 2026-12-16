@@ -1,18 +1,26 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { DefaultTitleStrategy, TitleStrategy } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { DialogService } from '@openng/optimus-ui/dynamicdialog';
 
 import { CoreFeature, NG_CORE_PROVIDED, provideCore, withDialogs, withPageTitle } from './core.provider';
+import { CoreConfigService } from './service/core-config/core-config.service';
 import { PageTitleStrategy } from './service/page-title-strategy/page-title-strategy';
 
 describe('provideCore', () => {
   function configure(...features: CoreFeature[]): void {
     TestBed.configureTestingModule({
-      providers: [provideTranslateService(), provideCore(...features)],
+      providers: [
+        provideCore(...features),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        // Without translation URL, the default language loads without request.
+        { provide: CoreConfigService, useValue: { defaultLanguage: 'en', translationsURLs: [] } },
+      ],
     });
   }
 

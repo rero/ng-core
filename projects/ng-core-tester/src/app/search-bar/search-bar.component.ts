@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Component, inject, input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { MessageService } from '@openng/optimus-ui/api';
 import { AutoCompleteData, AutoCompleteRecordType, RecordData, SearchAutocompleteComponent } from '@rero/ng-core';
 
@@ -31,7 +31,7 @@ export function toSearchQuery(query: string | AutoCompleteData): string {
 })
 export class SearchBarComponent implements OnInit {
   // Inject
-  private translateService = inject(TranslateService);
+  private transloco = inject(TranslocoService);
   private messageService = inject(MessageService);
   private router = inject(Router);
 
@@ -47,14 +47,14 @@ export class SearchBarComponent implements OnInit {
       {
         index: 'documents',
         field: 'autocomplete_title',
-        groupLabel: this.translateService.instant('Documents'),
+        groupLabel: this.transloco.translate('Documents'),
         processSuggestions: (data: any, query?: string): AutoCompleteData[] => this.processDocuments(data, query ?? ''),
         preFilters: this.viewcode() ? { view: this.viewcode() } : {},
       },
       {
         index: 'entities',
         field: 'autocomplete_name',
-        groupLabel: this.translateService.instant('Entities'),
+        groupLabel: this.transloco.translate('Entities'),
         processSuggestions: (data: any) => this.processEntities(data),
         preFilters: this.viewcode() ? { view: this.viewcode() } : {},
       },

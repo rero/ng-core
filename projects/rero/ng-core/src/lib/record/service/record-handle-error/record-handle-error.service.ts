@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { Observable, throwError } from 'rxjs';
 
 @Service()
 export class RecordHandleErrorService {
-  protected translateService: TranslateService = inject(TranslateService);
+  protected transloco = inject(TranslocoService);
 
   /**
    * handle http error
@@ -31,7 +31,7 @@ export class RecordHandleErrorService {
       const message =
         typeof error.error.errors === 'object'
           ? error.error.errors.message
-          : error.error.errors.map((err: { message: string }) => this.translateService.instant(err.message)).join('; ');
+          : error.error.errors.map((err: { message: string }) => this.transloco.translate(err.message)).join('; ');
       return throwError(() => ({ status: error.status, title: message }));
     }
 
@@ -39,28 +39,28 @@ export class RecordHandleErrorService {
     if (error.status === 400 && Object.hasOwn(error.error, 'message')) {
       let { message } = error.error;
       message = message.replace(/^Validation error: /, '').trim(); // Remove Invenio `ValidationError` header
-      return throwError(() => ({ status: error.status, title: this.translateService.instant(message) }));
+      return throwError(() => ({ status: error.status, title: this.transloco.translate(message) }));
     }
 
     // If not, then return default message
     switch (error.status) {
       case 400:
-        return throwError(() => ({ status: error.status, title: this.translateService.instant('Bad request') }));
+        return throwError(() => ({ status: error.status, title: this.transloco.translate('Bad request') }));
       case 401:
-        return throwError(() => ({ status: error.status, title: this.translateService.instant('Unauthorized') }));
+        return throwError(() => ({ status: error.status, title: this.transloco.translate('Unauthorized') }));
       case 403:
-        return throwError(() => ({ status: error.status, title: this.translateService.instant('Forbidden') }));
+        return throwError(() => ({ status: error.status, title: this.transloco.translate('Forbidden') }));
       case 404:
-        return throwError(() => ({ status: error.status, title: this.translateService.instant('Not found') }));
+        return throwError(() => ({ status: error.status, title: this.transloco.translate('Not found') }));
       case 409:
-        return throwError(() => ({ status: error.status, title: this.translateService.instant('Conflict') }));
+        return throwError(() => ({ status: error.status, title: this.transloco.translate('Conflict') }));
       case 412:
         return throwError(() => ({
           status: error.status,
-          title: this.translateService.instant('Precondition Failed'),
+          title: this.transloco.translate('Precondition Failed'),
         }));
       default:
-        return throwError(() => ({ status: 500, title: this.translateService.instant('An error occurred') }));
+        return throwError(() => ({ status: 500, title: this.transloco.translate('An error occurred') }));
     }
   }
 }

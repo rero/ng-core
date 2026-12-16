@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Button } from '@openng/optimus-ui/button';
 import { InputGroup } from '@openng/optimus-ui/inputgroup';
 import { InputGroupAddon } from '@openng/optimus-ui/inputgroupaddon';
@@ -41,7 +41,7 @@ import { ToastComponent } from './toast/toast.component';
     MarkdownPipe,
     ReadMoreComponent,
     ErrorComponent,
-    TranslatePipe,
+    TranslocoPipe,
     KatexDirective,
     BarcodeScannerComponent,
     InputText,

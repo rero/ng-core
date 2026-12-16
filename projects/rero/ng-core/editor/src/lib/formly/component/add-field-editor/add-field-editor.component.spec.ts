@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormlyFieldConfig } from '@ngx-formly/core';
-import { provideTranslateService } from '@ngx-translate/core';
 import { AutoCompleteSelectEvent } from '@openng/optimus-ui/autocomplete';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { EditorComponent } from '../../../editor/component/editor/editor.component';
 import { AddFieldEditorComponent } from './add-field-editor.component';
@@ -19,7 +19,7 @@ describe('AddFieldEditorComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [AddFieldEditorComponent],
-      providers: [provideTranslateService()],
+      providers: [provideCoreTranslateTesting()],
     });
     fixture = TestBed.createComponent(AddFieldEditorComponent);
     component = fixture.componentInstance;

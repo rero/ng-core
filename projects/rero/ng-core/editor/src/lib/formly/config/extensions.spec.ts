@@ -3,8 +3,7 @@
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, UntypedFormControl } from '@angular/forms';
 import { FormlyFieldConfig, FormlyFormBuilder } from '@ngx-formly/core';
-import { provideTranslateService } from '@ngx-translate/core';
-import { provideCore } from '@rero/ng-core';
+import { provideCore, provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { UniqueValueService } from '../service/unique-value.service';
 import { addNumberValidators, NgCoreFormlyExtension } from './extensions';
@@ -173,7 +172,7 @@ describe('NgCoreFormlyExtension default value expression', () => {
   // Empty fields are hidden only in long mode and in edition, i.e. when a pid is given.
   const buildForm = (pid: string | null) => {
     TestBed.configureTestingModule({
-      providers: [provideTranslateService(), provideCore(), provideCoreFormly()],
+      providers: [provideCoreTranslateTesting(), provideCore(), provideCoreFormly()],
     });
     const model: Record<string, unknown> = {};
     const field: FormlyFieldConfig = {

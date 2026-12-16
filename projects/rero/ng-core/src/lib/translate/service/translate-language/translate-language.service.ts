@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { inject, Service, signal } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
 
 import en from '../../languages/en.json';
+import { CoreLocaleService } from '../locale/locale.service';
 
 export type LanguageMap = Record<string, Record<string, string>>;
 export type LanguageLoaderFn = () => Promise<Record<string, string>>;
@@ -12,7 +12,7 @@ export const CORE_LANGUAGE_LOADERS: LanguageMap = { en };
 
 @Service()
 export class TranslateLanguageService {
-  protected translateService = inject(TranslateService);
+  protected localeService = inject(CoreLocaleService);
 
   protected availableLanguages: LanguageMap = { ...CORE_LANGUAGE_LOADERS };
 
@@ -34,7 +34,7 @@ export class TranslateLanguageService {
   }
 
   translate(langCode: string, language?: string) {
-    const lang = language || this.translateService.getCurrentLang() || 'en';
+    const lang = language || this.localeService.lang() || 'en';
     const map = this.availableLanguages[lang] ?? this.availableLanguages['en'];
 
     if (!map || !(langCode in map)) {

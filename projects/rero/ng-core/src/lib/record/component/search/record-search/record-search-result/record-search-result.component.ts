@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { Observable, of } from 'rxjs';
@@ -32,7 +32,7 @@ export interface IDeleteRecordEvent {
 @Component({
   selector: 'ng-core-record-search-result',
   templateUrl: './record-search-result.component.html',
-  imports: [Button, RouterLink, Tooltip, TranslatePipe],
+  imports: [Button, RouterLink, Tooltip, TranslocoPipe],
 })
 export class RecordSearchResultComponent {
   protected router: Router = inject(Router);

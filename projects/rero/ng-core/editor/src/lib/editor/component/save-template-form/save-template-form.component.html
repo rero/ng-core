@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <form class="core:w-full" [formGroup]="form" (ngSubmit)="onSubmitForm()">
   <formly-form class="core:w-full" [form]="form" [fields]="formFields" [model]="model" />
   <div class="core:flex core:justify-end core:gap-1 core:mt-2">
-    <p-button [label]="'Cancel' | translate" [outlined]="true" severity="danger" (onClick)="closeDialog()" />
-    <p-button type="submit" [label]="'Save' | translate" [disabled]="this.form.status !== 'VALID'" />
+    <p-button [label]="'Cancel' | transloco" [outlined]="true" severity="danger" (onClick)="closeDialog()" />
+    <p-button type="submit" [label]="'Save' | transloco" [disabled]="this.form.status !== 'VALID'" />
   </div>
 </form>

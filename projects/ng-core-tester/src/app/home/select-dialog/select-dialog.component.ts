@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Component, inject } from '@angular/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Button } from '@openng/optimus-ui/button';
 import { DialogService } from '@openng/optimus-ui/dynamicdialog';
 
@@ -15,16 +15,16 @@ import { SelectDialogFormComponent } from './select-dialog-form.component';
 @Component({
   selector: 'app-select-dialog',
   templateUrl: './select-dialog.component.html',
-  imports: [Button, TranslatePipe],
+  imports: [Button, TranslocoPipe],
   providers: [DialogService],
 })
 export class SelectDialogComponent {
   private readonly dialogService = inject(DialogService);
-  private readonly translateService = inject(TranslateService);
+  private readonly transloco = inject(TranslocoService);
 
   open(): void {
     this.dialogService.open(SelectDialogFormComponent, {
-      header: this.translateService.instant('Select with autofocus'),
+      header: this.transloco.translate('Select with autofocus'),
       modal: true,
       width: '25rem',
     });
