@@ -4,13 +4,12 @@ import { NgClass } from '@angular/common';
 import { Component, computed, inject, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { MenuItem, MessageService } from '@openng/optimus-ui/api';
 import { Badge } from '@openng/optimus-ui/badge';
 import { Menubar } from '@openng/optimus-ui/menubar';
 import { Ripple } from '@openng/optimus-ui/ripple';
-import { CONFIG } from '@rero/ng-core';
-import { map } from 'rxjs';
+import { CONFIG, CoreLocaleService } from '@rero/ng-core';
 
 import { AppUserService, UserInfo } from '../service/app-user.service';
 
@@ -21,13 +20,13 @@ import { AppUserService, UserInfo } from '../service/app-user.service';
 })
 export class MenuComponent {
   messageService = inject(MessageService);
-  translateService = inject(TranslateService);
+  transloco = inject(TranslocoService);
   router = inject(Router);
   userService = inject(AppUserService);
 
-  private currentLang: Signal<string> = toSignal(this.translateService.onLangChange.pipe(map((event) => event.lang)), {
-    initialValue: this.translateService.getCurrentLang() ?? 'en',
-  });
+  private localeService = inject(CoreLocaleService);
+  /** The active language, once its translations are loaded. */
+  private currentLang: Signal<string> = this.localeService.lang;
 
   private userInfo: Signal<UserInfo | undefined> = toSignal(this.userService.getUserInfo());
 
@@ -38,7 +37,7 @@ export class MenuComponent {
 
     return [
       {
-        label: this.translateService.instant('home'),
+        label: this.transloco.translate('home'),
         icon: 'fa-solid fa-house',
         command: () => {
           this.router.navigate(['/']);
@@ -46,35 +45,35 @@ export class MenuComponent {
         },
       },
       {
-        label: this.translateService.instant('Records'),
+        label: this.transloco.translate('Records'),
         id: 'records',
         items: [
           {
-            label: this.translateService.instant('Global records'),
+            label: this.transloco.translate('Global records'),
             icon: 'fa-solid fa-book',
             routerLink: ['/record', 'search', 'documents'],
           },
           {
-            label: this.translateService.instant('UNISI records'),
+            label: this.transloco.translate('UNISI records'),
             icon: 'fa-solid fa-book',
             routerLink: ['/unisi', 'record', 'search', 'documents'],
           },
           {
-            label: this.translateService.instant('Backend records'),
+            label: this.transloco.translate('Backend records'),
             icon: 'fa-solid fa-book',
             routerLink: ['/admin', 'record', 'search', 'documents'],
           },
           {
-            label: this.translateService.instant('Documents'),
+            label: this.transloco.translate('Documents'),
             icon: 'fa-solid fa-book',
             items: [
               {
-                label: this.translateService.instant('Document records'),
+                label: this.transloco.translate('Document records'),
                 icon: 'fa-solid fa-book',
                 routerLink: ['/records', 'documents'],
               },
               {
-                label: this.translateService.instant('Document records with query params'),
+                label: this.transloco.translate('Document records with query params'),
                 icon: 'fa-solid fa-book',
                 routerLink: ['/records', 'documents'],
                 queryParams: { q: 'anatomic', page: 1, size: 10 },
@@ -82,7 +81,7 @@ export class MenuComponent {
             ],
           },
           {
-            label: this.translateService.instant('Organisation'),
+            label: this.transloco.translate('Organisation'),
             icon: 'fa-solid fa-industry',
             routerLink: ['/records', 'organisations'],
           },
@@ -91,34 +90,34 @@ export class MenuComponent {
             separator: true,
           },
           {
-            label: this.translateService.instant('Editor'),
+            label: this.transloco.translate('Editor'),
             icon: 'fa-solid fa-pen-to-square',
             items: [
               {
-                label: this.translateService.instant('Long mode'),
+                label: this.transloco.translate('Long mode'),
                 items: [
                   {
-                    label: this.translateService.instant('Add mode'),
+                    label: this.transloco.translate('Add mode'),
                     icon: 'fa-solid fa-circle-plus',
                     routerLink: ['/editor', 'demo'],
                   },
                   {
-                    label: this.translateService.instant('Edit mode'),
+                    label: this.transloco.translate('Edit mode'),
                     icon: 'fa-solid fa-pencil',
                     routerLink: ['/editor', 'demo', '1'],
                   },
                 ],
               },
               {
-                label: this.translateService.instant('Simple mode'),
+                label: this.transloco.translate('Simple mode'),
                 items: [
                   {
-                    label: this.translateService.instant('Add mode'),
+                    label: this.transloco.translate('Add mode'),
                     icon: 'fa-solid fa-circle-plus',
                     routerLink: ['/editor', 'normal'],
                   },
                   {
-                    label: this.translateService.instant('Edit mode'),
+                    label: this.transloco.translate('Edit mode'),
                     icon: 'fa-solid fa-pencil',
                     routerLink: ['/editor', 'normal', '1'],
                   },
@@ -136,18 +135,18 @@ export class MenuComponent {
         target: '_blank',
       },
       {
-        label: this.translateService.instant('Language'),
+        label: this.transloco.translate('Language'),
         id: 'language',
         icon: 'fa-solid fa-language',
         items: availableLanguages.map((language) => ({
-          label: this.translateService.instant(language),
+          label: this.transloco.translate(language),
           id: language,
           styleClass: language === currentLang ? 'ui:font-bold' : '',
           command: () => {
-            this.translateService.use(language);
+            this.transloco.setActiveLang(language);
             this.messageService.add({
               severity: 'info',
-              detail: `Selected: ${this.translateService.instant(language)}`,
+              detail: `Selected: ${this.transloco.translate(language)}`,
               summary: `Switch language`,
               life: CONFIG.MESSAGE_LIFE,
             });

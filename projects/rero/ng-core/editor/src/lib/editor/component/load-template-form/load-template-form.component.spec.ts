@@ -5,9 +5,9 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { MessageService } from '@openng/optimus-ui/api';
 import { DynamicDialogConfig, DynamicDialogRef } from '@openng/optimus-ui/dynamicdialog';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { LoadTemplateFormComponent } from './load-template-form.component';
 
@@ -20,13 +20,12 @@ describe('LoadTemplateFormComponent', () => {
     TestBed.configureTestingModule({
       imports: [ReactiveFormsModule, RouterModule.forRoot([]), LoadTemplateFormComponent],
       providers: [
-        TranslateService,
         DynamicDialogRef,
         MessageService,
         DynamicDialogConfig,
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
-        provideTranslateService(),
+        provideCoreTranslateTesting(),
       ],
     });
 

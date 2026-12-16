@@ -45,12 +45,14 @@ e.g. `pnpm add @ngx-formly/core` for the editor.
 ## Configuration
 
 Register `provideCore()` in your application's providers. This wires up
-the translate service used by the library and the Optimus UI message and
-confirmation services. The other parts are opted in with features, so an
-application that does not use them leaves them out of its bundle:
+Transloco, used by the library to translate, the locale and the Optimus UI
+message and confirmation services. The other parts are opted in with
+features, so an application that does not use them leaves them out of its
+bundle:
 
 | Feature                | Provides                                                                                                                                                   |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `withTranslations()`   | the languages, the translation loader and the locale data of the application (see [Extending translations](#extending-translations))                       |
 | `withDialogs()`        | the Optimus UI `DialogService` for the whole application, needed by `unsavedChangesGuard` (`provideCoreFormly()` provides it too)                          |
 | `withPageTitle()`      | `PageTitleStrategy`: `Route title \| Project title`, the route title translated; without it, an application embedded in a page keeps the title of the page |
 | `withBarcodeScanner()` | the barcode scanner (see [Barcode scanner setup](#barcode-scanner-setup))                                                                                  |
@@ -181,17 +183,18 @@ this.translationsURLs = [{ url: '/assets/i18n/${lang}.json', versioned: true }, 
 
 ### Extending translations
 
-Only `en` translations, English (`en-US`) Angular locale data and Optimus UI
-translations are bundled in the library. Consuming applications add the
-languages they need by subclassing three extension points and registering
-them in `app.config.ts`. `projects/ng-core-tester` is the reference
-implementation for this pattern — see
-`projects/ng-core-tester/src/app/app-translate-loader.ts`,
-`app-translate.service.ts` and `service/app-translate-language.service.ts`.
+The library translates with [Transloco](https://jsverse.gitbook.io/transloco),
+configured by `provideCore()` from `CoreConfigService` (`defaultLanguage` is
+the default and fallback language). Only `en` translations, English (`en-GB`)
+Angular locale data and Optimus UI translations are bundled in the library.
+Consuming applications add the languages they need with `withTranslations()`.
+`projects/ng-core-tester` is the reference implementation — see
+`projects/ng-core-tester/src/app/app-translate-loader.ts`, `app-locales.ts`
+and `service/app-translate-language.service.ts`.
 
 ```typescript
 // app-translate-loader.ts — add translation catalogs
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import { CORE_TRANSLATION_LOADERS, CoreTranslateLoader, TranslationLoaderFn } from '@rero/ng-core';
 
 const appI18n =
@@ -201,7 +204,7 @@ const appI18n =
       .then((r) => r.json())
       .then((data) => ({ default: data }));
 
-@Injectable()
+@Service({ autoProvided: false })
 export class AppTranslateLoader extends CoreTranslateLoader {
   protected override coreTranslationLoaders: Record<string, TranslationLoaderFn> = {
     ...CORE_TRANSLATION_LOADERS,
@@ -212,33 +215,26 @@ export class AppTranslateLoader extends CoreTranslateLoader {
 ```
 
 ```typescript
-// app-translate.service.ts — add Angular locale data + Optimus UI translations
+// app-locales.ts — Angular locale data + Optimus UI translations
 import localeFr from '@angular/common/locales/fr';
-import { Injectable } from '@angular/core';
 import { fr } from '@openng/optimus-ui-locale/js/fr.js';
-import { CORE_LOCALES, Locales, NgCoreTranslateService } from '@rero/ng-core';
+import { Locales } from '@rero/ng-core';
 
-@Injectable({ providedIn: 'root' })
-export class AppTranslateService extends NgCoreTranslateService {
-  protected override locales: Locales = {
-    ...CORE_LOCALES,
-    fr: { angular: localeFr, optimusUI: fr },
-  };
-}
+export const APP_LOCALES: Locales = {
+  fr: { angular: localeFr, optimusUI: fr },
+};
 ```
 
-Register everything in `app.config.ts`:
+Register them in `app.config.ts`:
 
 ```typescript
-import { provideTranslateLoader, provideTranslateService, TranslateService } from '@ngx-translate/core';
-import { NgCoreTranslateService } from '@rero/ng-core';
+import { provideCore, withTranslations } from '@rero/ng-core';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideCore(),
-    provideTranslateService({ loader: provideTranslateLoader(AppTranslateLoader) }),
-    { provide: TranslateService, useExisting: AppTranslateService },
-    { provide: NgCoreTranslateService, useExisting: AppTranslateService },
+    provideCore(
+      withTranslations({ availableLangs: ['en', 'fr', 'de'], loader: AppTranslateLoader, locales: APP_LOCALES }),
+    ),
   ],
 };
 ```
@@ -247,6 +243,17 @@ Angular locale modules and Optimus UI translations are compiled JS modules
 that must be statically imported — dynamic import paths built from
 template literals are rejected by esbuild at build time, so each language
 must be listed explicitly as shown above.
+
+Change the language with Transloco: `setActiveLang()` returns nothing, so
+an application initializer loads the translations first,
+`transloco.load(lang).pipe(tap(() => transloco.setActiveLang(lang)))`.
+`CoreLocaleService` then sets the Luxon, Angular and Optimus UI locale once
+the translations of the language are loaded. A `computed()` that
+translates must read `CoreLocaleService.lang()`: `TranslocoService.translate()`
+alone does not follow the language.
+
+In the specs, `provideCoreTranslateTesting(translations?, lang?)` provides
+Transloco with synchronous translations, without HTTP requests.
 
 ## Barcode scanner setup
 
@@ -360,9 +367,14 @@ Its styles are in `assets/scss/katex.scss`.
 
 ### Translate
 
-- `NgCoreTranslateService` — wraps `@ngx-translate/core`'s
-  `TranslateService`, `luxon` locale settings and Optimus UI translations.
-- `CoreTranslateLoader` — extensible `TranslateLoader` (see above).
+- `withTranslations()` — `provideCore()` feature setting the languages, the
+  loader and the locale data of the application (see above).
+- `CoreLocaleService` — keeps the `luxon`, Angular and Optimus UI locale in
+  the active language; `lang()` is the language once its translations are
+  loaded.
+- `CoreTranslateLoader` — extensible `TranslocoLoader` merging the bundled
+  translations and the `translationsURLs` (see above).
+- `provideCoreTranslateTesting()` — Transloco for the specs.
 - `TranslateLanguageService` — resolves a language code to its display
   name in the current locale; also extensible per app.
 - `TranslateLanguagePipe` — pipe wrapping `TranslateLanguageService`.

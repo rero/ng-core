@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { inject } from '@angular/core';
 import { AbstractControl, UntypedFormControl, ValidationErrors } from '@angular/forms';
+import { TranslocoService } from '@jsverse/transloco';
 import { FormlyExtension, FormlyFieldConfig, FormlyFieldProps } from '@ngx-formly/core';
-import { _, TranslateService } from '@ngx-translate/core';
 import { isEmpty, removeEmptyValues } from '@rero/ng-core';
 import { DateTime } from 'luxon';
 import { isObservable, of } from 'rxjs';
@@ -447,7 +447,7 @@ export class NgCoreFormlyExtension {
 }
 
 export class TranslateExtension implements FormlyExtension {
-  protected translate: TranslateService = inject(TranslateService);
+  protected translate = inject(TranslocoService);
 
   prePopulate(field: FormlyFieldConfig<FormlyFieldProps & Record<string, unknown>>): void {
     const props = field.props || {};
@@ -464,21 +464,21 @@ export class TranslateExtension implements FormlyExtension {
       props.untranslatedLabel = props.label;
       field.expressions = {
         ...(field.expressions || {}),
-        'props.label': this.translate.stream(props.label),
+        'props.label': this.translate.selectTranslate(props.label),
       };
     }
     // description
     if (props.description) {
       field.expressions = {
         ...(field.expressions || {}),
-        'props.description': this.translate.stream(props.description),
+        'props.description': this.translate.selectTranslate(props.description),
       };
     }
     // placeholder
     if (props.placeholder) {
       field.expressions = {
         ...(field.expressions || {}),
-        'props.placeholder': this.translate.stream(props.placeholder),
+        'props.placeholder': this.translate.selectTranslate(props.placeholder),
       };
     }
 
@@ -491,7 +491,7 @@ export class TranslateExtension implements FormlyExtension {
     }
 
     this.processAllAddon(props);
-    this.translate.onLangChange.subscribe(() => {
+    this.translate.selectTranslation().subscribe(() => {
       this.processAllAddon(props);
     });
   }
@@ -506,7 +506,7 @@ export class TranslateExtension implements FormlyExtension {
   }
 
   private processAddon(addon: string[]): string[] {
-    return addon.map((label: string) => (label.startsWith('<') ? label : this.translate.instant(label)));
+    return addon.map((label: string) => (label.startsWith('<') ? label : this.translate.translate(label)));
   }
 }
 
@@ -573,30 +573,29 @@ export class FormOptionsProcessExtension implements FormlyExtension {
 /**
  * To register an ngx-formly translations extension.
  *
- * @param translate ngx-translate service
+ * @param translate Transloco service
  * @returns FormlyConfig object configuration
  */
-export function registerNgCoreFormlyExtension(translate: TranslateService): Record<string, unknown> {
+export function registerNgCoreFormlyExtension(translate: TranslocoService): Record<string, unknown> {
   return {
     // translate the default validators messages
     // widely inspired from ngx-formly example
     validationMessages: [
       {
         name: 'required',
-        // use a marker to force translation extraction due to a bad detection of ngx-translate-extract
-        message: () => translate.stream(_('This field is required')),
+        message: () => translate.selectTranslate('This field is required'),
       },
       {
         name: 'null',
-        message: () => translate.stream(_('should be null')),
+        message: () => translate.selectTranslate('should be null'),
       },
       {
         name: 'uniqueItems',
-        message: () => translate.stream(_('should NOT have duplicate items')),
+        message: () => translate.selectTranslate('should NOT have duplicate items'),
       },
       {
         name: 'uniqueValueKeysInObject',
-        message: () => translate.stream(_('should NOT have duplicate items')),
+        message: () => translate.selectTranslate('should NOT have duplicate items'),
       },
       {
         name: 'numberOfSpecificValuesInObject',
@@ -608,8 +607,8 @@ export function registerNgCoreFormlyExtension(translate: TranslateService): Reco
 
           // Build a string based on validators specified keys
           // the object `{a: 'testA', b= 'testB'}` will be transform to a string `a=testA and b=testB`
-          const keysString = Object.keys(keys).map((key) => key + '=' + translate.instant(keys[key]));
-          const joinKeysString = keysString.join(' ' + translate.instant('and') + ' ');
+          const keysString = Object.keys(keys).map((key) => key + '=' + translate.translate(keys[key]));
+          const joinKeysString = keysString.join(' ' + translate.translate('and') + ' ');
 
           // Build a string based on min/max values specified into configuration
           // depending of min/max configuration, the message must be different
@@ -617,16 +616,16 @@ export function registerNgCoreFormlyExtension(translate: TranslateService): Reco
           if (min > 0 && max < Infinity) {
             counterMessage =
               min === max
-                ? translate.instant(_('strictly {{counter}}'), { counter: min })
-                : translate.instant(_('between {{min}} and {{max}}'), { min, max });
+                ? translate.translate('strictly {{counter}}', { counter: min })
+                : translate.translate('between {{min}} and {{max}}', { min, max });
           } else if (min > 0) {
-            counterMessage = translate.instant(_('minimum {{min}}'), { min });
+            counterMessage = translate.translate('minimum {{min}}', { min });
           } else if (max < Infinity) {
-            counterMessage = translate.instant(_('maximum {{max}}'), { max });
+            counterMessage = translate.translate('maximum {{max}}', { max });
           }
 
           // Combine string to return a full sentence
-          return translate.instant(_('should have {{counter}} {{keys}}'), {
+          return translate.translate('should have {{counter}} {{keys}}', {
             counter: counterMessage,
             keys: joinKeysString,
           });
@@ -634,65 +633,65 @@ export function registerNgCoreFormlyExtension(translate: TranslateService): Reco
       },
       {
         name: 'alreadyTaken',
-        message: () => translate.stream(_('the value is already taken')),
+        message: () => translate.selectTranslate('the value is already taken'),
       },
       {
         name: 'minLength',
         message: (_err: unknown, field: FormlyFieldConfig) =>
-          translate.stream(_('should NOT be shorter than {{minLength}} characters'), {
+          translate.selectTranslate('should NOT be shorter than {{minLength}} characters', {
             minLength: field.props!.minLength,
           }),
       },
       {
         name: 'maxLength',
         message: (_err: unknown, field: FormlyFieldConfig) =>
-          translate.stream(_('should NOT be longer than {{maxLength}} characters'), {
+          translate.selectTranslate('should NOT be longer than {{maxLength}} characters', {
             maxLength: field.props!.maxLength,
           }),
       },
       {
         name: 'minItems',
         message: (_err: unknown, field: FormlyFieldConfig) =>
-          translate.stream(_('should NOT have fewer than {{minItems}} items'), {
+          translate.selectTranslate('should NOT have fewer than {{minItems}} items', {
             minItems: field.props!.minItems,
           }),
       },
       {
         name: 'maxItems',
         message: (_err: unknown, field: FormlyFieldConfig) =>
-          translate.stream(_('should NOT have more than {{maxItems}} items'), {
+          translate.selectTranslate('should NOT have more than {{maxItems}} items', {
             maxItems: field.props!.maxItems,
           }),
       },
       {
         name: 'min',
         message: (_err: unknown, field: FormlyFieldConfig) =>
-          translate.stream(_('should be >=  {{min}}'), { min: field.props!.min }),
+          translate.selectTranslate('should be >=  {{min}}', { min: field.props!.min }),
       },
       {
         name: 'max',
         message: (_err: unknown, field: FormlyFieldConfig) =>
-          translate.stream(_('should be <=  {{max}}'), { max: field.props!.max }),
+          translate.selectTranslate('should be <=  {{max}}', { max: field.props!.max }),
       },
       {
         name: 'exclusiveMinimum',
         message: (_err: unknown, field: FormlyFieldConfig) =>
-          translate.stream(_('should be >  {{step}}'), { step: field.props!.step }),
+          translate.selectTranslate('should be >  {{step}}', { step: field.props!.step }),
       },
       {
         name: 'exclusiveMaximum',
         message: (_err: unknown, field: FormlyFieldConfig) =>
-          translate.stream(_('should be <  {{step}}'), { step: field.props!.step }),
+          translate.selectTranslate('should be <  {{step}}', { step: field.props!.step }),
       },
       {
         name: 'multipleOf',
         message: (_err: unknown, field: FormlyFieldConfig) =>
-          translate.stream(_('should be multiple of ${{step}}'), { step: field.props!.step }),
+          translate.selectTranslate('should be multiple of ${{step}}', { step: field.props!.step }),
       },
       {
         name: 'const',
         message: (_err: unknown, field: FormlyFieldConfig) =>
-          translate.stream(_('should be equal to constant "{{const}}"'), { const: field.props!.const }),
+          translate.selectTranslate('should be equal to constant "{{const}}"', { const: field.props!.const }),
       },
       {
         name: 'step',
@@ -701,9 +700,9 @@ export function registerNgCoreFormlyExtension(translate: TranslateService): Reco
           const parts = step.toString().split('.');
           const decimals = parts.length > 1 ? parts[1].length : 0;
           if (step === 1) {
-            return translate.instant(_('should be a whole number'));
+            return translate.translate('should be a whole number');
           }
-          return translate.instant(_("shouldn't have more than {{decimals}} digit(s) after the decimal point"), {
+          return translate.translate("shouldn't have more than {{decimals}} digit(s) after the decimal point", {
             decimals,
           });
         },

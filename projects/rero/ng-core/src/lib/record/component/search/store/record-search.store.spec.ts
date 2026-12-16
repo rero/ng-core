@@ -4,7 +4,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import { Aggregation, EsResult } from '../../../../model';
@@ -15,7 +14,6 @@ import { RecordSearchStore } from './record-search.store';
 describe('RecordSearchStore', () => {
   let store: InstanceType<typeof RecordSearchStore>;
   let mockRecordService: any;
-  let mockTranslateService: any;
 
   const mockEsResult: EsResult = {
     hits: {
@@ -51,21 +49,12 @@ describe('RecordSearchStore', () => {
     };
     mockRecordService.getRecords.mockReturnValue(of(mockEsResult));
 
-    mockTranslateService = {
-      instant: vi.fn(),
-      stream: vi.fn(),
-    };
-    mockTranslateService.instant.mockReturnValue('Translated');
-    mockTranslateService.stream.mockReturnValue(of('2 results'));
-
     TestBed.configureTestingModule({
       providers: [
         RecordSearchStore,
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: RecordService, useValue: mockRecordService },
-        { provide: TranslateService, useValue: mockTranslateService },
-        provideTranslateService(),
       ],
     });
     store = TestBed.inject(RecordSearchStore);

@@ -4,8 +4,7 @@
 import { createEnvironmentInjector, EnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ConfigOption, FORMLY_CONFIG } from '@ngx-formly/core';
-import { provideTranslateService } from '@ngx-translate/core';
-import { provideCore } from '@rero/ng-core';
+import { provideCore, provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { provideCoreFormly } from './formly.provider';
 
@@ -19,7 +18,7 @@ describe('provideCoreFormly', () => {
 
   it('should register the ng-core field types and validation messages', () => {
     TestBed.configureTestingModule({
-      providers: [provideTranslateService(), provideCore(), provideCoreFormly()],
+      providers: [provideCoreTranslateTesting(), provideCore(), provideCoreFormly()],
     });
     const configs = TestBed.inject(FORMLY_CONFIG);
 
@@ -33,7 +32,7 @@ describe('provideCoreFormly', () => {
 
   it('should not register Formly with provideCore only', () => {
     TestBed.configureTestingModule({
-      providers: [provideTranslateService(), provideCore()],
+      providers: [provideCoreTranslateTesting(), provideCore()],
     });
 
     expect(TestBed.inject(FORMLY_CONFIG, null)).toBeNull();
@@ -41,7 +40,7 @@ describe('provideCoreFormly', () => {
 
   it('should register Formly in a child injector, as for a route', () => {
     TestBed.configureTestingModule({
-      providers: [provideTranslateService(), provideCore()],
+      providers: [provideCoreTranslateTesting(), provideCore()],
     });
     const routeInjector = createEnvironmentInjector([provideCoreFormly()], TestBed.inject(EnvironmentInjector));
 
@@ -51,7 +50,7 @@ describe('provideCoreFormly', () => {
 
   it('should require provideCore', () => {
     TestBed.configureTestingModule({
-      providers: [provideTranslateService(), provideCoreFormly()],
+      providers: [provideCoreTranslateTesting(), provideCoreFormly()],
     });
 
     expect(() => TestBed.inject(FORMLY_CONFIG)).toThrow(/requires provideCore/);

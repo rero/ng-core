@@ -6,8 +6,8 @@ import { provideLocationMocks } from '@angular/common/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 import { of } from 'rxjs';
 
 import { RecordData } from '../../../model/record.interface';
@@ -33,7 +33,7 @@ describe('RecordUiService', () => {
           { path: ':type/edit/:pid', component: PageComponent },
           { path: ':type/new', component: PageComponent },
         ]),
-        provideTranslateService(),
+        provideCoreTranslateTesting(),
       ],
     });
     service = TestBed.inject(RecordUiService);

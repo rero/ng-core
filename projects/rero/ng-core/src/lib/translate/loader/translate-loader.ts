@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { TranslateLoader, TranslationObject } from '@ngx-translate/core';
+import { Translation, TranslocoLoader } from '@jsverse/transloco';
 import { forkJoin, from, Observable, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 
@@ -12,7 +12,7 @@ import en from '../i18n/en.json';
 export type TranslationLoaderFn = () => Promise<{ default: Record<string, string> }>;
 
 // Only 'en' is bundled in the lib. Additional languages must be added by the consuming app
-// via a subclass that overrides `coreTranslationLoaders`. Dynamic import paths with template
+// via a subclass that overrides `coreTranslationLoaders`, given to withTranslations({ loader }). Dynamic import paths with template
 // literals (e.g. `import(\`../${lang}.json\`)`) are not statically analysable by esbuild and
 // are therefore rejected at build time — each language must be an explicit import thunk.
 export const CORE_TRANSLATION_LOADERS: Record<string, TranslationLoaderFn> = {
@@ -34,7 +34,11 @@ export function versionedUrl(url: string, version: string): string {
 }
 
 @Service({ autoProvided: false })
-export class CoreTranslateLoader implements TranslateLoader {
+/**
+ * Load the translations of a language: the ones of the lib, merged with the
+ * ones of `translationsURLs` (the backend or the application).
+ */
+export class CoreTranslateLoader implements TranslocoLoader {
   protected coreConfigService: CoreConfigService = inject(CoreConfigService);
   protected http: HttpClient = inject(HttpClient);
 
@@ -45,10 +49,10 @@ export class CoreTranslateLoader implements TranslateLoader {
   private translations: Record<string, Record<string, string>> = {};
 
   /**
-   * Return observable used by ngx-translate to get translations.
+   * Return the observable used by Transloco to get translations.
    * @param lang - string, language to retrieve translations from.
    */
-  getTranslation(lang: string): Observable<TranslationObject> {
+  getTranslation(lang: string): Observable<Translation> {
     if (this.translations[lang] != null) {
       return of(this.translations[lang]);
     }

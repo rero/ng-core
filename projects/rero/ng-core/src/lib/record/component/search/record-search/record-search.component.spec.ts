@@ -4,9 +4,9 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
 import { ConfirmationService } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { of } from 'rxjs';
 
@@ -131,7 +131,7 @@ describe('RecordSearchComponent', () => {
         { provide: NgxSpinnerService, useValue: spinnerServiceSpy },
         { provide: Router, useValue: routerSpy },
         { provide: ActivatedRoute, useValue: route },
-        provideTranslateService(),
+        provideCoreTranslateTesting(),
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });

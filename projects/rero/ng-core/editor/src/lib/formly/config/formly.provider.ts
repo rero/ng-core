@@ -8,8 +8,8 @@ import {
   makeEnvironmentProviders,
   provideEnvironmentInitializer,
 } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { FORMLY_CONFIG, provideFormlyCore } from '@ngx-formly/core';
-import { TranslateService } from '@ngx-translate/core';
 import { DialogService } from '@openng/optimus-ui/dynamicdialog';
 import { NG_CORE_PROVIDED } from '@rero/ng-core';
 
@@ -31,7 +31,7 @@ export function provideCoreFormly(): EnvironmentProviders {
       provide: FORMLY_CONFIG,
       multi: true,
       useFactory: registerNgCoreFormlyExtension,
-      deps: [TranslateService],
+      deps: [TranslocoService],
     },
     DialogService,
     provideEnvironmentInitializer(() => {

@@ -5,8 +5,8 @@ import { provideLocationMocks } from '@angular/common/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, ParamMap, provideRouter, RouterModule } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { provideTranslateService } from '@ngx-translate/core';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { RecordData } from '../../../model/record.interface';
@@ -76,7 +76,7 @@ describe('DetailComponent', () => {
         { provide: ActivatedRoute, useClass: ActivatedRouteStub },
         ConfirmationService,
         MessageService,
-        provideTranslateService(),
+        provideCoreTranslateTesting(),
       ],
     });
 
@@ -170,7 +170,7 @@ describe('DetailComponent after a delete', () => {
             data: { types: [{ key: 'items', redirectUrl }] },
           },
         ]),
-        provideTranslateService(),
+        provideCoreTranslateTesting(),
       ],
     });
     const harness = await RouterTestingHarness.create();

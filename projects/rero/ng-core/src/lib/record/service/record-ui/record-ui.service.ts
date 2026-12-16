@@ -3,7 +3,7 @@
 import { Location } from '@angular/common';
 import { inject, Service } from '@angular/core';
 import { ActivatedRoute, containsTree, Router, UrlTree } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { Observable, of, Subject } from 'rxjs';
 import { first, switchMap } from 'rxjs/operators';
@@ -16,7 +16,7 @@ import { RecordService } from '../record/record.service';
 
 @Service()
 export class RecordUiService {
-  protected translateService: TranslateService = inject(TranslateService);
+  protected transloco = inject(TranslocoService);
   protected recordService: RecordService = inject(RecordService);
   protected router: Router = inject(Router);
   protected confirmationService: ConfirmationService = inject(ConfirmationService);
@@ -32,10 +32,10 @@ export class RecordUiService {
   deleteRecord(type: string, pid: string, deleteMessage: string[] = this.defaultDeleteMessage()): Observable<boolean> {
     const delete$ = new Subject<boolean>();
     this.confirmationService.confirm({
-      acceptLabel: this.translateService.instant('Delete'),
-      rejectLabel: this.translateService.instant('Cancel'),
+      acceptLabel: this.transloco.translate('Delete'),
+      rejectLabel: this.transloco.translate('Cancel'),
       message: deleteMessage.join('<br>'),
-      header: this.translateService.instant('Confirmation'),
+      header: this.transloco.translate('Confirmation'),
       icon: 'fa-solid fa-triangle-exclamation fa-2x core:text-red-500',
       acceptButtonStyleClass: 'core:bg-red-500 core:border-red-500',
       rejectButtonStyleClass: 'p-button-text',
@@ -45,8 +45,8 @@ export class RecordUiService {
             delete$.next(true);
             this.messageService.add({
               severity: 'info',
-              summary: this.translateService.instant('Confirmed'),
-              detail: this.translateService.instant('Record deleted.'),
+              summary: this.transloco.translate('Confirmed'),
+              detail: this.transloco.translate('Record deleted.'),
               life: CONFIG.MESSAGE_LIFE,
             });
           },
@@ -54,8 +54,8 @@ export class RecordUiService {
             delete$.next(false);
             this.messageService.add({
               severity: 'error',
-              summary: this.translateService.instant('Error'),
-              detail: this.translateService.instant(error.title),
+              summary: this.transloco.translate('Error'),
+              detail: this.transloco.translate(error.title),
               sticky: true,
               closable: true,
             });
@@ -73,9 +73,9 @@ export class RecordUiService {
    */
   showDeleteMessage(message: string): void {
     this.confirmationService.confirm({
-      acceptLabel: this.translateService.instant('OK'),
+      acceptLabel: this.transloco.translate('OK'),
       rejectVisible: false,
-      header: this.translateService.instant('Information'),
+      header: this.transloco.translate('Information'),
       message: message,
       acceptIcon: 'none',
     });
@@ -315,6 +315,6 @@ export class RecordUiService {
   }
 
   private defaultDeleteMessage(): string[] {
-    return [this.translateService.instant('Do you really want to delete this record?')];
+    return [this.transloco.translate('Do you really want to delete this record?')];
   }
 }

@@ -3,7 +3,7 @@
 
 import { FormlyFieldConfig, FormlyModule } from '@ngx-formly/core';
 import { createFieldComponent } from '@ngx-formly/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { FormFieldWrapperComponent } from '../../wrappers/form-field-wrapper/form-field-wrapper.component';
 import { DatePickerComponent, IDateTimePickerProps } from './date-picker.component';
@@ -17,7 +17,7 @@ const renderComponent = (field: FormlyFieldConfig<IDateTimePickerProps>) => {
         wrappers: [{ name: 'form-field', component: FormFieldWrapperComponent }],
       }),
     ],
-    providers: [provideTranslateService()],
+    providers: [provideCoreTranslateTesting()],
   });
 };
 

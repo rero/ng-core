@@ -4,8 +4,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, Injector, OnInit, runInInjectionContext, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { FieldType, FieldTypeConfig } from '@ngx-formly/core';
-import { TranslatePipe } from '@ngx-translate/core';
 import { RadioButton } from '@openng/optimus-ui/radiobutton';
 import { Observable, of } from 'rxjs';
 
@@ -29,7 +29,7 @@ interface Option {
           [inputId]="option.value"
           [formControl]="option.disabled ? disabledControl : formControl"
           [value]="option.value" />
-        <label [for]="option.value" class="core:ml-1">{{ option.untranslatedLabel | translate }}</label>
+        <label [for]="option.value" class="core:ml-1">{{ option.untranslatedLabel | transloco }}</label>
       </div>
     </ng-template>
     @if (props.style === 'stacked') {
@@ -44,7 +44,7 @@ interface Option {
       </div>
     }
   `,
-  imports: [RadioButton, FormsModule, ReactiveFormsModule, NgTemplateOutlet, TranslatePipe],
+  imports: [RadioButton, FormsModule, ReactiveFormsModule, NgTemplateOutlet, TranslocoPipe],
 })
 export class RadioButtonComponent extends FieldType<FieldTypeConfig<RadioButtonProps>> implements OnInit {
   private injector = inject(Injector);

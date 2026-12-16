@@ -29,7 +29,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </p-datepicker>
 <div class="core:flex core:justify-end core:mt-2 core:gap-2">
   @if (hasQueryParam()) {
-    <p-button size="small" [label]="'Clear' | translate" [outlined]="true" (onClick)="clearFilter()" />
+    <p-button size="small" [label]="'Clear' | transloco" [outlined]="true" (onClick)="clearFilter()" />
   }
-  <p-button size="small" [label]="'Apply' | translate" [outlined]="true" (onClick)="updateFilter()" />
+  <p-button size="small" [label]="'Apply' | transloco" [outlined]="true" (onClick)="updateFilter()" />
 </div>

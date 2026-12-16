@@ -66,7 +66,10 @@ VS Code formats the files on save with the Prettier extension
 ## Translations
 
 Extract the translation keys of the library (main entry, `editor` and
-`barcode-scanner`):
+`barcode-scanner`, without the specs) into the Weblate template
+`projects/rero/ng-core/translations/messages.json`, with the Transloco keys
+manager (`scripts/extract-messages.mjs`). The CI runs it every night; the
+language files are edited by Weblate only:
 
 pnpm run extract_messages
 

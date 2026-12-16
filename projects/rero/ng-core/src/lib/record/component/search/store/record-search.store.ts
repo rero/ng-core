@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { computed, inject, Injector } from '@angular/core';
-import { signalStore, withComputed, withHooks, withMethods, withProps } from '@ngrx/signals';
+import { signalStore, withComputed, withHooks, withMethods } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { _, TranslateService } from '@ngx-translate/core';
 import { filter, pipe, tap } from 'rxjs';
 
 import { SearchFilter, SearchFilterSection } from '../../../../model';
+import { _ } from '../../../../translate/marker';
 import { RecordType } from '../../../model';
 import { withAggregations } from './features/with-aggregations.feature';
 import { withConfig } from './features/with-config.feature';
@@ -44,9 +44,6 @@ export const RecordSearchStore = signalStore(
   withConfig(),
   withResults(),
   withAggregations(),
-  withProps(() => ({
-    translateService: inject(TranslateService),
-  })),
   withComputed((store) => ({
     resultsText: computed((): string => {
       const esResult = store.esResult();

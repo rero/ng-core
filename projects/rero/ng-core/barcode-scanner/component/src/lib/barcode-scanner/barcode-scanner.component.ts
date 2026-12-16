@@ -1,16 +1,19 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Component, inject, input, output } from '@angular/core';
-import { _, TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Button } from '@openng/optimus-ui/button';
 import { DialogService } from '@openng/optimus-ui/dynamicdialog';
-import { CameraDetectionService } from '@rero/ng-core';
+import { _, CameraDetectionService } from '@rero/ng-core';
 
 import { BarcodeScannerDialogComponent } from '../barcode-scanner-dialog/barcode-scanner-dialog.component';
 
+const ARIA_LABEL = _('Open the barcode scanner');
+const DIALOG_TITLE = _('Barcode scanner');
+
 @Component({
   selector: 'ng-core-barcode-scanner',
-  imports: [Button, TranslatePipe],
+  imports: [Button, TranslocoPipe],
   // Provided here, so the dynamic dialog stays in the chunk of the scanner,
   // loaded on demand.
   providers: [DialogService],
@@ -35,8 +38,8 @@ import { BarcodeScannerDialogComponent } from '../barcode-scanner-dialog/barcode
         [text]="true"
         [fluid]="true"
         (onClick)="dialogOpen()"
-        [ariaLabel]="ariaLabel() | translate"
-        [attr.title]="ariaLabel() | translate"
+        [ariaLabel]="ariaLabel() | transloco"
+        [attr.title]="ariaLabel() | transloco"
         class="core:h-full core:px-3 core:flex core:items-center core:justify-center core:border-l core:border-gray-200 core:text-gray-500 core:transition-colors core:hover:bg-gray-100">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -64,15 +67,15 @@ import { BarcodeScannerDialogComponent } from '../barcode-scanner-dialog/barcode
 })
 export class BarcodeScannerComponent {
   private dialogService = inject(DialogService);
-  private translateService = inject(TranslateService);
+  private transloco = inject(TranslocoService);
   private cameraDetectionService = inject(CameraDetectionService);
 
   // An undefined value keeps the default text.
-  protected ariaLabel = input(_('Open the barcode scanner'), {
-    transform: (value: string | undefined) => value ?? _('Open the barcode scanner'),
+  protected ariaLabel = input(ARIA_LABEL, {
+    transform: (value: string | undefined) => value ?? ARIA_LABEL,
   });
-  protected dialogTitle = input(_('Barcode scanner'), {
-    transform: (value: string | undefined) => value ?? _('Barcode scanner'),
+  protected dialogTitle = input(DIALOG_TITLE, {
+    transform: (value: string | undefined) => value ?? DIALOG_TITLE,
   });
 
   protected scanned = output<string>();
@@ -81,7 +84,7 @@ export class BarcodeScannerComponent {
 
   dialogOpen(): void {
     const ref = this.dialogService.open(BarcodeScannerDialogComponent, {
-      header: this.translateService.instant(this.dialogTitle()),
+      header: this.transloco.translate(this.dialogTitle()),
       dismissableMask: true,
       modal: true,
       closable: true,

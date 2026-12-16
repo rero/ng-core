@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { Nl2brPipe } from '../../pipe/nl2br/nl2br.pipe';
 import { ReadMoreComponent } from './read-more.component';
@@ -17,7 +17,7 @@ describe('ReadMoreComponent', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [ReadMoreComponent, Nl2brPipe],
-      providers: [provideTranslateService()],
+      providers: [provideCoreTranslateTesting()],
     });
   });
 

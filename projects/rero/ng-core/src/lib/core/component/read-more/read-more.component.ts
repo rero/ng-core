@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Component, computed, input, linkedSignal } from '@angular/core';
-import { _, TranslatePipe } from '@ngx-translate/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Button } from '@openng/optimus-ui/button';
 
+import { _ } from '../../../translate/marker';
 import { Nl2brPipe } from '../../pipe/nl2br/nl2br.pipe';
 
 @Component({
@@ -12,10 +13,10 @@ import { Nl2brPipe } from '../../pipe/nl2br/nl2br.pipe';
     <span [innerHTML]="textDisplay() | nl2br"></span>
 
     @if (showMoreActivated()) {
-      <p-button link size="small" (click)="toggleText($event)">{{ showMoreLinkLabel() | translate }}</p-button>
+      <p-button link size="small" (click)="toggleText($event)">{{ showMoreLinkLabel() | transloco }}</p-button>
     }
   `,
-  imports: [TranslatePipe, Nl2brPipe, Button],
+  imports: [TranslocoPipe, Nl2brPipe, Button],
 })
 export class ReadMoreComponent {
   text = input.required<string>();

@@ -2,14 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { DatePipe } from '@angular/common';
 import { inject, Pipe, PipeTransform } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+
+import { CoreLocaleService } from '../../service/locale/locale.service';
 
 @Pipe({
   name: 'dateTranslate',
   pure: false,
 })
 export class DateTranslatePipe extends DatePipe implements PipeTransform {
-  protected translateService: TranslateService = inject(TranslateService);
+  protected localeService = inject(CoreLocaleService);
 
   transform(value: Date | string | number, format?: string, timezone?: string, locale?: string): string | null;
   transform(value: null | undefined, format?: string, timezone?: string, locale?: string): null;
@@ -20,7 +21,8 @@ export class DateTranslatePipe extends DatePipe implements PipeTransform {
     locale?: string,
   ): string | null {
     if (!locale) {
-      locale = this.translateService.getCurrentLang() ?? undefined;
+      // The language whose locale data is registered.
+      locale = this.localeService.lang();
     }
 
     if (locale === 'en') {

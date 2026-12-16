@@ -3,8 +3,8 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
 import { PaginatorModule } from '@openng/optimus-ui/paginator';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { RecordSearchStore } from '../../store/record-search.store';
 import { PaginatorComponent } from './paginator.component';
@@ -21,7 +21,7 @@ describe('PaginatorComponent', () => {
         RecordSearchStore,
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
-        provideTranslateService(),
+        provideCoreTranslateTesting(),
       ],
     }).compileComponents();
 

@@ -4,8 +4,9 @@
 import { Component, DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, TitleStrategy } from '@angular/router';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@jsverse/transloco';
 
+import { provideCoreTranslateTesting } from '../../../translate/testing/translate-testing';
 import { CoreConfigService } from '../core-config/core-config.service';
 import { PageTitleStrategy } from './page-title-strategy';
 
@@ -13,7 +14,7 @@ import { PageTitleStrategy } from './page-title-strategy';
 export class TestComponent {}
 
 describe('PageTitleStrategy', () => {
-  let translate: TranslateService;
+  let translate: TranslocoService;
   let config: CoreConfigService;
   let router: Router;
   let document: Document;
@@ -23,16 +24,14 @@ describe('PageTitleStrategy', () => {
       providers: [
         provideRouter([]),
         { provide: TitleStrategy, useClass: PageTitleStrategy },
-        TranslateService,
         CoreConfigService,
-        provideTranslateService(),
+        provideCoreTranslateTesting(
+          { fr: { doc: 'Documents' }, de: { doc: 'Dokumente' }, en: { doc: 'Documents EN' } },
+          'fr',
+        ),
       ],
     });
-    translate = TestBed.inject(TranslateService);
-    translate.setTranslation('fr', {
-      doc: 'Documents',
-    });
-    translate.use('fr');
+    translate = TestBed.inject(TranslocoService);
     config = TestBed.inject(CoreConfigService);
     router = TestBed.inject(Router);
     router.config = [
@@ -73,33 +72,30 @@ describe('PageTitleStrategy', () => {
 
   it('should not update the title on language change before any navigation', () => {
     const initialTitle = document.title;
-    translate.use('fr');
+    translate.setActiveLang('fr');
     expect(document.title).toBe(initialTitle);
   });
 
   it('should retranslate the title on language change', async () => {
-    translate.setTranslation('de', { doc: 'Dokumente' });
     config.projectTitle = 'Website';
     await router.navigate(['/home']);
     expect(document.title).toBe('Documents | Website');
 
-    translate.use('de');
+    translate.setActiveLang('de');
     expect(document.title).toBe('Dokumente | Website');
   });
 
   it('should retranslate the title on multiple language changes', async () => {
-    translate.setTranslation('de', { doc: 'Dokumente' });
-    translate.setTranslation('en', { doc: 'Documents EN' });
     config.projectTitle = undefined;
     await router.navigate(['/home']);
 
-    translate.use('de');
+    translate.setActiveLang('de');
     expect(document.title).toBe('Dokumente');
 
-    translate.use('en');
+    translate.setActiveLang('en');
     expect(document.title).toBe('Documents EN');
 
-    translate.use('fr');
+    translate.setActiveLang('fr');
     expect(document.title).toBe('Documents');
   });
 });

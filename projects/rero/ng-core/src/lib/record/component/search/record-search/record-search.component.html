@@ -6,14 +6,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <div class="core:flex core:flex-col core:gap-2">
   <ng-core-search-tabs />
   @if (availableTypes().length === 1 && showLabel()) {
-    <h5>{{ availableTypes()[0].label | translate }}</h5>
+    <h5>{{ availableTypes()[0].label | transloco }}</h5>
   }
   <ng-content select="[header]"></ng-content>
   <div class="core:flex core:gap-2">
     @if (store.routeConfig().showSearchInput) {
       <ng-core-search-input
         class="core:grow"
-        [placeholder]="('search' | translate | ucfirst) || ''"
+        [placeholder]="('search' | transloco | ucfirst) || ''"
         [searchText]="store.q()"
         [displayLabel]="false"
         (searchQuery)="searchByQuery($event)"
@@ -24,7 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <div class="core:flex core:flex-col core:gap-2 core:lg:flex-row">
     <div>
       @if (!store.error()) {
-        <strong>{{ store.resultsText() | translate: { total: store.total() } }}</strong>
+        <strong>{{ store.resultsText() | transloco: { total: store.total() } }}</strong>
       }
     </div>
     <div
@@ -37,8 +37,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             size="small"
             icon="fa-solid fa-bars"
             [outlined]="true"
-            [label]="'Filters' | translate"
-            [attr.aria-label]="'Show filters' | translate"
+            [label]="'Filters' | transloco"
+            [attr.aria-label]="'Show filters' | transloco"
             (onClick)="showAggregationsDrawer.update((value) => !value)" />
         }
         <!-- Sorting + Export: toggled inline on mobile, always visible on desktop -->
@@ -47,8 +47,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             size="small"
             icon="fa-solid fa-ellipsis-vertical"
             [outlined]="true"
-            [label]="'Actions' | translate"
-            [attr.aria-label]="'Show actions' | translate"
+            [label]="'Actions' | transloco"
+            [attr.aria-label]="'Show actions' | transloco"
             (onClick)="showActionsMenu.update((value) => !value)" />
         }
       </div>
@@ -81,14 +81,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           class="core:lg:hidden"
           id="search-add-button-mobile"
           size="small"
-          [label]="'Add' | translate"
+          [label]="'Add' | transloco"
           icon="fa-regular fa-square-plus"
           [routerLink]="addStatus().routerLink || ['new']" />
         <!-- desktop -->
         <p-button
           class="core:hidden core:lg:inline-flex"
           id="search-add-button"
-          [label]="'Add' | translate"
+          [label]="'Add' | transloco"
           icon="fa-regular fa-square-plus"
           [routerLink]="addStatus().routerLink || ['new']" />
       }
@@ -106,8 +106,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         icon="fa-solid fa-filter-circle-xmark"
         [hidden]="!store.hasFilters()"
         [outlined]="true"
-        [label]="'Clear' | translate"
-        [attr.aria-label]="'Clear' | translate"
+        [label]="'Clear' | transloco"
+        [attr.aria-label]="'Clear' | transloco"
         (onClick)="store.clearFilters()" />
     </div>
     <div class="core:mb-4">
@@ -129,7 +129,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <p-drawer
       class="core:lg:hidden"
       [(visible)]="showAggregationsDrawer"
-      [header]="'Filters' | translate"
+      [header]="'Filters' | transloco"
       position="left">
       <ng-container [ngTemplateOutlet]="aggregationsContent" />
     </p-drawer>
@@ -153,12 +153,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <ng-content select="[top-result]" />
         @if (!store.isLoading() && hasNoRecord) {
           <p-message severity="info">
-            {{ 'There are no records in this section' | translate }}
+            {{ 'There are no records in this section' | transloco }}
           </p-message>
         }
         @if (showEmptySearchMessage()) {
           <p-message severity="info">
-            {{ 'Enter a query to get results.' | translate }}
+            {{ 'Enter a query to get results.' | transloco }}
           </p-message>
         }
         <p-dataView [value]="store.hits()" [emptyMessage]="' '">

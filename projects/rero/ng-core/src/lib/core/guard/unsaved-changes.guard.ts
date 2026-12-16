@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { inject } from '@angular/core';
 import { CanDeactivateFn } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { DialogService } from '@openng/optimus-ui/dynamicdialog';
 
 import { AbstractUnsavedChangesComponent } from '../component/abstract-unsaved-changes/abstract-unsaved-changes.component';
@@ -35,14 +35,14 @@ export const unsavedChangesGuard: CanDeactivateFn<AbstractUnsavedChangesComponen
     return true;
   }
 
-  const translateService = inject(TranslateService);
+  const transloco = inject(TranslocoService);
   const ref = inject(DialogService).open(DialogComponent, {
-    header: translateService.instant('Quit the page'),
+    header: transloco.translate('Quit the page'),
     data: {
-      body: translateService.instant('Do you want to quit the page? The changes made so far will be lost.'),
+      body: transloco.translate('Do you want to quit the page? The changes made so far will be lost.'),
       confirmButton: true,
-      confirmTitleButton: translateService.instant('Quit'),
-      cancelTitleButton: translateService.instant('Stay'),
+      confirmTitleButton: transloco.translate('Quit'),
+      cancelTitleButton: transloco.translate('Stay'),
     },
     dismissableMask: true,
     modal: true,

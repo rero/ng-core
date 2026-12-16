@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { inject, Service } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@jsverse/transloco';
 
 import type { ISelectOption } from '../types/select/select.component';
 
@@ -9,7 +9,7 @@ export type TranslatableOptionCollection = ISelectOption[] | Record<string, ISel
 
 @Service()
 export class TranslateLabelService {
-  private translateService: TranslateService = inject(TranslateService);
+  private transloco = inject(TranslocoService);
 
   translateLabel<T extends TranslatableOptionCollection>(options: T): T {
     if (Array.isArray(options)) {
@@ -38,7 +38,7 @@ export class TranslateLabelService {
     return {
       ...option,
       untranslatedLabel,
-      label: untranslatedLabel ? this.translateService.instant(untranslatedLabel) : option.label,
+      label: untranslatedLabel ? this.transloco.translate(untranslatedLabel) : option.label,
       items: option.items ? this.translateLabel(option.items) : option.items,
       children: option.children ? this.translateLabel(option.children) : option.children,
     };

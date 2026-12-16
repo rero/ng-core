@@ -4,10 +4,10 @@ import { NgClass } from '@angular/common';
 import { Component, inject, Injector, OnInit, runInInjectionContext, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { TranslocoService } from '@jsverse/transloco';
 import { FieldType, FieldTypeConfig, FormlyFieldProps, FormlyModule } from '@ngx-formly/core';
-import { TranslateService } from '@ngx-translate/core';
 import { Checkbox, CheckboxChangeEvent } from '@openng/optimus-ui/checkbox';
-import { combineLatest, map, Observable, of, startWith } from 'rxjs';
+import { combineLatest, map, Observable, of } from 'rxjs';
 
 import { TranslateLabelService } from '../../service/translate-label.service';
 
@@ -51,7 +51,7 @@ export interface IMultiCheckBoxProps extends FormlyFieldProps {
   providers: [TranslateLabelService],
 })
 export class MultiCheckboxComponent extends FieldType<FieldTypeConfig<IMultiCheckBoxProps>> implements OnInit {
-  private translateService: TranslateService = inject(TranslateService);
+  private transloco = inject(TranslocoService);
   private translateLabelService: TranslateLabelService = inject(TranslateLabelService);
   private injector: Injector = inject(Injector);
 
@@ -66,7 +66,7 @@ export class MultiCheckboxComponent extends FieldType<FieldTypeConfig<IMultiChec
 
   ngOnInit(): void {
     const optionsObs = this.props.options ?? of([]);
-    const langChangeObs = this.translateService.onLangChange.pipe(startWith(null));
+    const langChangeObs = this.transloco.selectTranslation();
     this.optionValues = runInInjectionContext(this.injector, () =>
       toSignal(
         combineLatest([optionsObs, langChangeObs]).pipe(

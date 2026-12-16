@@ -5,8 +5,8 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { RecordSearchStore } from '../../store/record-search.store';
 import { SearchFiltersComponent } from './search-filters.component';
@@ -39,7 +39,7 @@ describe('SearchFiltersComponent', () => {
         RecordSearchStore,
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
-        provideTranslateService(),
+        provideCoreTranslateTesting(),
       ],
     }).compileComponents();
 

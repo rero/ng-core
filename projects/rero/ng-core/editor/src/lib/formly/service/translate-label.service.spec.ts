@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { TestBed } from '@angular/core/testing';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@jsverse/transloco';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { TranslateLabelService } from './translate-label.service';
 
 describe('TranslateLabelService', () => {
   let service: TranslateLabelService;
-  let translate: TranslateService;
+  let translate: TranslocoService;
 
   const optionsItems = [
     {
@@ -68,23 +69,21 @@ describe('TranslateLabelService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [TranslateService, TranslateLabelService, provideTranslateService()],
+      providers: [TranslateLabelService, provideCoreTranslateTesting({ fr: translateFrench, de: translateGerman })],
     });
 
     service = TestBed.inject(TranslateLabelService);
-    translate = TestBed.inject(TranslateService);
-    translate.setTranslation('fr', translateFrench);
-    translate.setTranslation('de', translateGerman);
+    translate = TestBed.inject(TranslocoService);
   });
 
   it('should translate cascading labels with items', () => {
-    translate.use('fr');
+    translate.setActiveLang('fr');
     let translatedLabels = service.translateLabel(optionsItems);
     expect(translatedLabels[0].label).toEqual('Valeur 1');
     expect(translatedLabels[0].items[0].label).toEqual('Valeur 2');
     expect(translatedLabels[0].items[0].items[0].label).toEqual('Valeur 3');
 
-    translate.use('de');
+    translate.setActiveLang('de');
     translatedLabels = service.translateLabel(optionsItems);
     expect(translatedLabels[0].label).toEqual('Wert 1');
     expect(translatedLabels[0].items[0].label).toEqual('Wert 2');
@@ -92,7 +91,7 @@ describe('TranslateLabelService', () => {
   });
 
   it('should translate cascading labels with children', () => {
-    translate.use('fr');
+    translate.setActiveLang('fr');
     const translatedLabels = service.translateLabel(optionsChildren);
     expect(translatedLabels[0].label).toEqual('Valeur 1');
     expect(translatedLabels[0].children[0].label).toEqual('Valeur 2');

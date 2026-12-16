@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Component, computed, inject, input } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Fieldset } from '@openng/optimus-ui/fieldset';
 
 import { UpperCaseFirstPipe } from '../../../../../core/pipe/ucfirst/ucfirst.pipe';
@@ -19,7 +19,7 @@ import { AggregationSliderComponent } from './slider/slider.component';
     Fieldset,
     AggregationSliderComponent,
     AggregationDateRangeComponent,
-    TranslatePipe,
+    TranslocoPipe,
     UpperCaseFirstPipe,
   ],
 })
