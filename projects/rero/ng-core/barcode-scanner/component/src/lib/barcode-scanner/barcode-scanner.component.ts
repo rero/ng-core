@@ -11,6 +11,9 @@ import { BarcodeScannerDialogComponent } from '../barcode-scanner-dialog/barcode
 @Component({
   selector: 'ng-core-barcode-scanner',
   imports: [Button, TranslatePipe],
+  // Provided here, so the dynamic dialog stays in the chunk of the scanner,
+  // loaded on demand.
+  providers: [DialogService],
   styles: `
     :host {
       display: block;

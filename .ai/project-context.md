@@ -40,7 +40,11 @@ This is an Angular workspace with two projects:
 - `projects/rero/ng-core/barcode-scanner/` and `projects/rero/ng-core/katex/`
   — the `@rero/ng-core/barcode-scanner` and `@rero/ng-core/katex` secondary
   entry points, which keep their optional peer dependencies out of the
-  main entry; the same import rule applies.
+  main entry; the same import rule applies. The scanner components live in
+  `@rero/ng-core/barcode-scanner/component`, loaded by `import()` from
+  `withBarcodeScanner()`: never export them from
+  `@rero/ng-core/barcode-scanner`, the bundler would then keep them out of
+  their own chunk.
 - `projects/ng-core-tester/src/app/` — a demo app consuming the library,
   organized by feature (`home/`, `menu/`, `record/`, `routes/`, `search-bar/`,
   `service/`). It imports the built library (`dist/`), so rebuild the library

@@ -13,12 +13,13 @@ registered in your application's `providers` array.
 The library is split into entry points, so that an application only bundles,
 and only installs the dependencies of, the parts it uses:
 
-| Entry point                     | Content                                                                                 | Setup                               | Optional peer dependencies       |
-| ------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------- | -------------------------------- |
-| `@rero/ng-core`                 | Core components, pipes, guards and configuration; translation; record search and detail | `provideCore()`                     | —                                |
-| `@rero/ng-core/editor`          | Record editor, Formly field types, wrappers and extensions                              | `provideCoreFormly()`               | `@ngx-formly/core`               |
-| `@rero/ng-core/barcode-scanner` | Barcode and QR code scanner                                                             | `provideCore(withBarcodeScanner())` | `barcode-detector`, `zxing-wasm` |
-| `@rero/ng-core/katex`           | `KatexDirective`, LaTeX rendering                                                       | —                                   | `katex`                          |
+| Entry point                               | Content                                                                                 | Setup                               | Optional peer dependencies       |
+| ----------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------- | -------------------------------- |
+| `@rero/ng-core`                           | Core components, pipes, guards and configuration; translation; record search and detail | `provideCore()`                     | —                                |
+| `@rero/ng-core/editor`                    | Record editor, Formly field types, wrappers and extensions                              | `provideCoreFormly()`               | `@ngx-formly/core`               |
+| `@rero/ng-core/barcode-scanner`           | Barcode and QR code scanner of the input fields, loaded on demand                       | `provideCore(withBarcodeScanner())` | `barcode-detector`, `zxing-wasm` |
+| `@rero/ng-core/barcode-scanner/component` | `BarcodeScannerComponent`, for a direct use in a template                               | —                                   | `barcode-detector`, `zxing-wasm` |
+| `@rero/ng-core/katex`                     | `KatexDirective`, LaTeX rendering                                                       | —                                   | `katex`                          |
 
 The main entry point never imports the other ones: an application that does
 not use the editor, the scanner or KaTeX does not need to install their
@@ -257,8 +258,17 @@ import { withBarcodeScanner } from '@rero/ng-core/barcode-scanner';
 provideCore(withBarcodeScanner()),
 ```
 
+The feature loads the scanner on demand, from the
+`@rero/ng-core/barcode-scanner/component` entry point: the application
+bundler moves it into its own chunk.
+
 `BarcodeScannerComponent` can also be used directly in a template,
-without this feature.
+without this feature. Import it from that entry point; the scanner then
+goes into the chunk of the component using it:
+
+```typescript
+import { BarcodeScannerComponent } from '@rero/ng-core/barcode-scanner/component';
+```
 
 `BarcodeScannerComponent` decodes barcodes and QR codes using
 [`barcode-detector`](https://www.npmjs.com/package/barcode-detector)'s
@@ -317,7 +327,7 @@ Its styles are in `assets/scss/katex.scss`.
 - `SearchInputComponent` — search input emitting an event on submit.
 - `ErrorComponent` — generic error display.
 - `ReadMoreComponent` — collapsible text block.
-- `BarcodeScannerComponent` (`@rero/ng-core/barcode-scanner`) — button
+- `BarcodeScannerComponent` (`@rero/ng-core/barcode-scanner/component`) — button
   opening a dialog that scans a barcode or QR code from the device's
   camera (see [Barcode scanner setup](#barcode-scanner-setup) above for a
   required build configuration step).

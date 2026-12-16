@@ -14,8 +14,9 @@ export function withBarcodeScanner(): CoreFeature {
     ɵproviders: [
       {
         provide: BARCODE_SCANNER_LOADER,
-        useValue: () =>
-          import('./component/barcode-scanner/barcode-scanner.component').then((m) => m.BarcodeScannerComponent),
+        // Another entry point, so the application bundler moves the scanner
+        // into a chunk loaded on demand.
+        useValue: () => import('@rero/ng-core/barcode-scanner/component').then((m) => m.BarcodeScannerComponent),
       },
     ],
   };

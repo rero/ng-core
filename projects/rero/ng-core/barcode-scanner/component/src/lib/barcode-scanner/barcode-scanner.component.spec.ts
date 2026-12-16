@@ -33,11 +33,11 @@ describe('BarcodeScannerComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [BarcodeScannerComponent],
-      providers: [
-        provideTranslateService(),
-        { provide: DialogService, useValue: { open: dialogServiceOpen } },
-        { provide: CameraDetectionService, useValue: { hasCamera } },
-      ],
+      providers: [provideTranslateService(), { provide: CameraDetectionService, useValue: { hasCamera } }],
+    });
+    // The component provides its own DialogService.
+    TestBed.overrideComponent(BarcodeScannerComponent, {
+      set: { providers: [{ provide: DialogService, useValue: { open: dialogServiceOpen } }] },
     });
 
     fixture = TestBed.createComponent(BarcodeScannerComponent);

@@ -6,7 +6,7 @@ import { createFieldComponent } from '@ngx-formly/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { DialogService } from '@openng/optimus-ui/dynamicdialog';
 import { BARCODE_SCANNER_LOADER, CameraDetectionService } from '@rero/ng-core';
-import { BarcodeScannerComponent } from '@rero/ng-core/barcode-scanner';
+import { BarcodeScannerComponent } from '@rero/ng-core/barcode-scanner/component';
 
 import { InputComponent, NgCoreFormlyInputFieldConfig } from './input.component';
 
