@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { TestBed } from '@angular/core/testing';
-import { FormControl, FormGroup, UntypedFormControl } from '@angular/forms';
-import { FormlyFieldConfig, FormlyFormBuilder } from '@ngx-formly/core';
+import { FormGroup } from '@angular/forms';
+import { FORMLY_CONFIG, FormlyFieldConfig, FormlyFormBuilder } from '@ngx-formly/core';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideCore } from '@rero/ng-core';
 
@@ -10,14 +10,46 @@ import { UniqueValueService } from '../service/unique-value.service';
 import { addNumberValidators, NgCoreFormlyExtension } from './extensions';
 import { provideCoreFormly } from './formly.provider';
 
-const buildField = (type: 'number' | 'integer', props: Record<string, unknown> = {}): FormlyFieldConfig => {
-  const control = new FormControl(null);
-  const field: FormlyFieldConfig = { type, props, formControl: control };
-  addNumberValidators(field);
+const buildField = (type: string, props: Record<string, unknown> = {}): FormlyFieldConfig => {
+  const field: FormlyFieldConfig = { key: 'value', type, props };
+  TestBed.inject(FormlyFormBuilder).build({ form: new FormGroup({}), model: {}, options: {}, fieldGroup: [field] });
   return field;
 };
 
 describe('addNumberValidators', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideTranslateService(), provideCore(), provideCoreFormly()],
+    });
+  });
+
+  it.each(['number', 'integer'])('should keep the required validator of Formly on %s fields', (type) => {
+    const { formControl } = buildField(type, { required: true });
+    expect(formControl!.errors).toEqual({ required: true });
+
+    formControl!.setValue(2);
+    expect(formControl!.errors).toBeNull();
+  });
+
+  it('should keep the validators already declared on the field', () => {
+    const custom = { expression: () => true };
+    const step = { expression: () => true, message: 'custom step message' };
+    const field: FormlyFieldConfig = { type: 'number', validators: { custom, step } };
+    addNumberValidators(field);
+    expect(field.validators).toMatchObject({ custom, step });
+  });
+
+  it('should use the props set by default on the field type', () => {
+    const types = [{ name: 'number', defaultOptions: { props: { step: 'any', max: 10 } } }];
+    TestBed.configureTestingModule({ providers: [{ provide: FORMLY_CONFIG, multi: true, useValue: { types } }] });
+    const { formControl } = buildField('number');
+    formControl!.setValue(2.553);
+    expect(formControl!.errors).toBeNull();
+
+    formControl!.setValue(11);
+    expect(formControl!.errors).toEqual({ max: true });
+  });
+
   describe('step validator (default 0.01)', () => {
     it('should be valid when value has at most 2 decimal places', () => {
       const { formControl } = buildField('number');
@@ -127,16 +159,9 @@ describe('addNumberValidators', () => {
   });
 
   it('should do nothing for non-number fields', () => {
-    const control = new UntypedFormControl(null);
-    const field: FormlyFieldConfig = { type: 'string', props: {}, formControl: control };
+    const field: FormlyFieldConfig = { type: 'string', props: { min: 1 } };
     addNumberValidators(field);
-    control.setValue('hello');
-    expect(control.errors).toBeNull();
-  });
-
-  it('should do nothing when formControl is absent', () => {
-    const field: FormlyFieldConfig = { type: 'number', props: { min: 1 } };
-    expect(() => addNumberValidators(field)).not.toThrow();
+    expect(field.validators).toBeUndefined();
   });
 });
 
