@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - NgRx Signal Store for application state
 - Signals preferred over RxJS
 - Vitest for testing
-- Optimus UI (components and theme), ngx-translate 18, Formly 11 (editor only)
+- Optimus UI (components and theme), Transloco 8, Formly 11 (editor only)
 - Node 24 (matches `.github/workflows/main.yml`)
 - pnpm 12, pinned by the `packageManager` field of `package.json`
 

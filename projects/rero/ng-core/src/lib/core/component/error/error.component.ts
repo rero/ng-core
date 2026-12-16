@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Component, input } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { Error } from './error.interface';
 
@@ -17,10 +17,10 @@ import { Error } from './error.interface';
         <span class="core:text-muted-color">{{ error().status }}</span>
         {{ error().title }}
       </p>
-      <h5 class="core:mt-8">{{ error().message || ('You cannot access this page.' | translate) }}</h5>
+      <h5 class="core:mt-8">{{ error().message || ('You cannot access this page.' | transloco) }}</h5>
     </div>
   `,
-  imports: [TranslatePipe],
+  imports: [TranslocoPipe],
 })
 export class ErrorComponent {
   // Error object containing title, status and optionally a message.

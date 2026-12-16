@@ -7,9 +7,9 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { FieldType, FormlyModule } from '@ngx-formly/core';
-import { provideTranslateService } from '@ngx-translate/core';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { DialogService } from '@openng/optimus-ui/dynamicdialog';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { EditorComponent } from '../../../editor/component/editor/editor.component';
 import { LabelComponent } from './label.component';
@@ -41,7 +41,7 @@ describe('LabelComponent', () => {
         ConfirmationService,
         MessageService,
         DialogService,
-        provideTranslateService(),
+        provideCoreTranslateTesting(),
       ],
     });
   });

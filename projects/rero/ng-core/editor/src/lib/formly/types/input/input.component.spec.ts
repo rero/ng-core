@@ -3,9 +3,8 @@
 import { signal } from '@angular/core';
 import { FormlyModule } from '@ngx-formly/core';
 import { createFieldComponent } from '@ngx-formly/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
 import { DialogService } from '@openng/optimus-ui/dynamicdialog';
-import { BARCODE_SCANNER_LOADER, CameraDetectionService } from '@rero/ng-core';
+import { BARCODE_SCANNER_LOADER, CameraDetectionService, provideCoreTranslateTesting } from '@rero/ng-core';
 import { BarcodeScannerComponent } from '@rero/ng-core/barcode-scanner/component';
 
 import { InputComponent, NgCoreFormlyInputFieldConfig } from './input.component';
@@ -21,7 +20,7 @@ const renderComponent = (field: NgCoreFormlyInputFieldConfig, barcodeScanner = t
       }),
     ],
     providers: [
-      provideTranslateService(),
+      provideCoreTranslateTesting(),
       { provide: CameraDetectionService, useValue: { hasCamera } },
       { provide: DialogService, useValue: { open: vi.fn() } },
       barcodeScanner

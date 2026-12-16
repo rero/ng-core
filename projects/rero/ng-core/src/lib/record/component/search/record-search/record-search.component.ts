@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, DestroyRef, effect, ElementRef, inject, input, signal, Signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Button } from '@openng/optimus-ui/button';
 import { DataView } from '@openng/optimus-ui/dataview';
 import { Drawer } from '@openng/optimus-ui/drawer';
@@ -16,6 +16,7 @@ import { tap } from 'rxjs/operators';
 import { SearchInputComponent, UpperCaseFirstPipe } from '../../../../core';
 import { Aggregations } from '../../../../model';
 import { ActionStatus } from '../../../../model/action-status.interface';
+import { CoreLocaleService } from '../../../../translate/service/locale/locale.service';
 import { ExportFormat } from '../../../model/record-search.interface';
 import { buildSearchUrl, UrlParamValue } from '../../../record-search-utils';
 import { ApiService } from '../../../service/api/api.service';
@@ -49,7 +50,7 @@ import { SearchTabsComponent } from './search-tabs/search-tabs.component';
     DataView,
     RecordSearchResultComponent,
     PaginatorComponent,
-    TranslatePipe,
+    TranslocoPipe,
     UpperCaseFirstPipe,
     CommonModule,
   ],
@@ -58,7 +59,8 @@ export class RecordSearchComponent {
   private readonly destroyRef = inject(DestroyRef);
   protected recordService: RecordService = inject(RecordService);
   protected recordUiService: RecordUiService = inject(RecordUiService);
-  protected translateService: TranslateService = inject(TranslateService);
+  protected transloco = inject(TranslocoService);
+  private localeService = inject(CoreLocaleService);
   protected spinner: NgxSpinnerService = inject(NgxSpinnerService);
   protected apiService: ApiService = inject(ApiService);
   /** @deprecated No longer used by the component, kept for the subclasses: inject `ActivatedRoute` instead. */
@@ -133,13 +135,14 @@ export class RecordSearchComponent {
   }
 
   /** Return a message containing the reasons why record list cannot be exported. */
-  exportInfoMessage = computed(() =>
-    this.store.total() === 0
-      ? this.translateService.instant('Result list is empty.')
-      : this.translateService.instant('Too many items. Should be less than {{max}}.', {
+  exportInfoMessage = computed(() => {
+    this.localeService.lang(); // track language changes
+    return this.store.total() === 0
+      ? this.transloco.translate('Result list is empty.')
+      : this.transloco.translate('Too many items. Should be less than {{max}}.', {
           max: RecordService.MAX_REST_RESULTS_SIZE,
-        }),
-  );
+        });
+  });
 
   constructor() {
     effect(() => {

@@ -1,105 +1,72 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideTranslateService, TranslateLoader, TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 
 import { ALLOW_HTTP_CACHE } from '../../core/interceptor/no-cache.interceptor';
 import { CoreConfigService } from '../../core/service/core-config/core-config.service';
 import { CoreTranslateLoader, versionedUrl } from './translate-loader';
 
 describe('CoreTranslateLoader', () => {
-  let translate: TranslateService;
   let http: HttpTestingController;
-  let loader: TranslateLoader;
+  let loader: CoreTranslateLoader;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        TranslateService,
+        CoreTranslateLoader,
         {
           provide: CoreConfigService,
-          useValue: {
-            languages: ['fr'],
-            translationsURLs: ['/assets/i18n/${lang}.json'],
-          },
+          useValue: { translationsURLs: ['/assets/i18n/${lang}.json'], translationsVersion: '' },
         },
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(),
         provideHttpClientTesting(),
-        provideTranslateService({
-          loader: {
-            provide: TranslateLoader,
-            useFactory: () => {
-              const loader = new CoreTranslateLoader();
-              (loader as any).coreTranslationLoaders = {};
-              return loader;
-            },
-            deps: [HttpClient],
-          },
-        }),
       ],
     });
-    translate = TestBed.inject(TranslateService);
     http = TestBed.inject(HttpTestingController);
-    loader = TestBed.inject(TranslateLoader);
+    loader = TestBed.inject(CoreTranslateLoader);
   });
 
-  afterEach(() => {
-    translate = undefined as any;
-    http = undefined as any;
+  afterEach(() => http.verify());
+
+  // The bundled translations are imported first: the request is sent afterwards.
+  async function load(lang: string, remote: object): Promise<Record<string, string>> {
+    const translation = firstValueFrom(loader.getTranslation(lang));
+    await new Promise((resolve) => setTimeout(resolve));
+    http.expectOne(`/assets/i18n/${lang}.json`).flush(remote);
+    return translation;
+  }
+
+  it('should merge the bundled and remote translations', async () => {
+    const translation = await load('en', { TEST: 'This is a test' });
+    expect(translation['TEST']).toBe('This is a test');
+    // Bundled in the lib (en.json).
+    expect(translation['Record created.']).toBe('Record created.');
   });
 
-  it('should be able to provide CoreTranslateLoader', () => {
-    expect(TranslateLoader).toBeDefined();
-    expect(loader).toBeDefined();
-    expect(loader instanceof CoreTranslateLoader).toBeTruthy();
+  it('should override the bundled translations with the remote ones', async () => {
+    const translation = await load('en', { 'Record created.': 'Created' });
+    expect(translation['Record created.']).toBe('Created');
   });
 
-  it('should be able to get translations', () => {
-    translate.use('en');
-
-    // mock response after the xhr request, otherwise it will be undefined
-    http.expectOne('/assets/i18n/en.json').flush({
-      TEST: 'This is a test',
-      TEST2: 'This is another test',
-    });
-
-    // this will request the translation from the backend because we use a static files loader for TranslateService
-    translate.get('TEST').subscribe((res: string) => {
-      expect(res).toEqual('This is a test');
-    });
-
-    // this will request the translation from downloaded translations without making a request to the backend
-    translate.get('TEST2').subscribe((res: string) => {
-      expect(res).toEqual('This is another test');
-    });
+  it('should load a language without bundled translations', async () => {
+    const translation = await load('fr', { search: 'Recherche avancée' });
+    expect(translation).toEqual({ search: 'Recherche avancée' });
   });
 
-  it('should be able to get translations in french', () => {
-    translate.use('fr');
+  it('should keep the translations of a failing URL out', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const translation = firstValueFrom(loader.getTranslation('fr'));
+    await new Promise((resolve) => setTimeout(resolve));
+    http.expectOne('/assets/i18n/fr.json').flush('', { status: 404, statusText: 'Not Found' });
+    expect(await translation).toEqual({});
+  });
 
-    // mock response after the xhr request, otherwise it will be undefined
-    http.expectOne('/assets/i18n/fr.json').flush({
-      search: 'Recherche avancée',
-      'does not exists': 'Existe pas',
-      Help: 'Aide',
-    });
-
-    // ng-core translations
-    translate.get('Help').subscribe((res: string) => {
-      expect(res).toEqual('Aide');
-    });
-
-    // override translation
-    translate.get('search').subscribe((res: string) => {
-      expect(res).toEqual('Recherche avancée');
-    });
-
-    // new translations
-    translate.get('does not exists').subscribe((res: string) => {
-      expect(res).toEqual('Existe pas');
-    });
+  it('should load a language only once', async () => {
+    await load('fr', { search: 'Recherche' });
+    expect(await firstValueFrom(loader.getTranslation('fr'))).toEqual({ search: 'Recherche' });
   });
 });
 

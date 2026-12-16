@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
 import { DialogService } from '@openng/optimus-ui/dynamicdialog';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 import { Subject } from 'rxjs';
 
 import { AbstractUnsavedChangesComponent } from '../component/abstract-unsaved-changes/abstract-unsaved-changes.component';
@@ -33,7 +33,7 @@ describe('unsavedChangesGuard', () => {
     onClose = new Subject<boolean>();
     dialogServiceOpen = vi.fn(() => ({ onClose }));
     TestBed.configureTestingModule({
-      providers: [provideTranslateService(), { provide: DialogService, useValue: { open: dialogServiceOpen } }],
+      providers: [provideCoreTranslateTesting(), { provide: DialogService, useValue: { open: dialogServiceOpen } }],
     });
     component = new MockComponent();
   });

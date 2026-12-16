@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, UntypedFormGroup } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { FormlyFieldConfig, FormlyModule } from '@ngx-formly/core';
-import { TranslatePipe } from '@ngx-translate/core';
 import { Button } from '@openng/optimus-ui/button';
 import { DynamicDialogRef } from '@openng/optimus-ui/dynamicdialog';
 import { of } from 'rxjs';
@@ -11,15 +11,15 @@ import { delay } from 'rxjs/operators';
 
 @Component({
   selector: 'app-select-dialog-form',
-  imports: [FormsModule, ReactiveFormsModule, FormlyModule, Button, TranslatePipe],
+  imports: [FormsModule, ReactiveFormsModule, FormlyModule, Button, TranslocoPipe],
   template: `
     @if (isDataFormLoaded()) {
       <form [formGroup]="form">
-        <div class="core:my-1 core:font-bold">{{ 'Select a tree' | translate }}</div>
+        <div class="core:my-1 core:font-bold">{{ 'Select a tree' | transloco }}</div>
         <formly-form [form]="form" [fields]="formFields" [model]="model" />
         <div class="core:flex core:justify-end core:gap-2 core:mt-2">
-          <p-button [label]="'Cancel' | translate" [outlined]="true" severity="danger" (onClick)="close()" />
-          <p-button [label]="'OK' | translate" [disabled]="form.status !== 'VALID'" (onClick)="close()" />
+          <p-button [label]="'Cancel' | transloco" [outlined]="true" severity="danger" (onClick)="close()" />
+          <p-button [label]="'OK' | transloco" [disabled]="form.status !== 'VALID'" (onClick)="close()" />
         </div>
       </form>
     }

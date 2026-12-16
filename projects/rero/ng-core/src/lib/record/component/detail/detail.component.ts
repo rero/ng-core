@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { MessageService } from '@openng/optimus-ui/api';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { catchError, finalize, map, of, switchMap } from 'rxjs';
@@ -41,7 +41,7 @@ export class DetailComponent {
   protected readonly location = inject(Location);
   protected readonly recordService = inject(RecordService);
   protected readonly recordUiService = inject(RecordUiService);
-  protected readonly translate = inject(TranslateService);
+  protected readonly transloco = inject(TranslocoService);
   protected readonly spinner = inject(NgxSpinnerService);
   protected readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
@@ -165,8 +165,8 @@ export class DetailComponent {
       if (canReadStatus && !canReadStatus.can) {
         this.messageService.add({
           severity: 'error',
-          summary: this.translate.instant(type),
-          detail: this.translate.instant('You cannot read this record'),
+          summary: this.transloco.translate(type),
+          detail: this.transloco.translate('You cannot read this record'),
           sticky: true,
           closable: true,
         });

@@ -12,9 +12,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       @if (useStatus().can && useStatusUrl()) {
         <p-button
           [outlined]="true"
-          [ariaLabel]="'Use' | translate"
+          [ariaLabel]="'Use' | transloco"
           (onClick)="useRecord()"
-          [title]="'Use' | translate"
+          [title]="'Use' | transloco"
           icon="fa-solid fa-hand-pointer" />
       }
 
@@ -22,7 +22,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       @if (updateStatus().can) {
         <p-button
           [outlined]="true"
-          [ariaLabel]="'Edit' | translate"
+          [ariaLabel]="'Edit' | transloco"
           [routerLink]="updateStatusRouterLink() || ['edit', record().id]"
           icon="fa-solid fa-pencil" />
       }
@@ -34,7 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           severity="danger"
           class="core:pointer-events-auto"
           outlined
-          [title]="'Delete' | translate"
+          [title]="'Delete' | transloco"
           (onClick)="deleteRecord(record().id, deleteStatusType())"
           [pTooltip]="tooltipContent"
           tooltipPosition="top"

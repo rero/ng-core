@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
-import { RecordService } from '@rero/ng-core';
+import { provideCoreTranslateTesting, RecordService } from '@rero/ng-core';
 import { of } from 'rxjs';
 
 import { TemplatesService } from './templates.service';
@@ -33,7 +32,7 @@ describe('TemplatesService', () => {
       providers: [
         { provide: RecordService, useValue: recordServiceMock },
         provideHttpClient(withInterceptorsFromDi()),
-        provideTranslateService(),
+        provideCoreTranslateTesting(),
       ],
     });
 

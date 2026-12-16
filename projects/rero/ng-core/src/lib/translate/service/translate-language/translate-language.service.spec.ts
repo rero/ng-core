@@ -1,23 +1,17 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
 
+import { CoreLocaleService } from '../locale/locale.service';
 import { TranslateLanguageService } from './translate-language.service';
 
 describe('TranslateLanguageService', () => {
-  const translateServiceSpy: any = {
-    getCurrentLang: vi.fn(),
-    onLangChange: of(null),
-  };
-  translateServiceSpy.getCurrentLang.mockReturnValue('en');
-
   let service: TranslateLanguageService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: TranslateService, useValue: translateServiceSpy }],
+      providers: [{ provide: CoreLocaleService, useValue: { lang: signal('en') } }],
     });
 
     service = TestBed.inject(TranslateLanguageService);

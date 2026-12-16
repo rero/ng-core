@@ -3,7 +3,7 @@
 import { AsyncPipe, SlicePipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Button } from '@openng/optimus-ui/button';
 import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { Observable, of, shareReplay } from 'rxjs';
@@ -15,11 +15,11 @@ import { RecordSearchStore } from '../../../store/record-search.store';
 @Component({
   selector: 'ng-core-record-search-aggregation-buckets',
   templateUrl: './buckets.component.html',
-  imports: [Checkbox, FormsModule, SlicePipe, TranslatePipe, Button, AsyncPipe],
+  imports: [Checkbox, FormsModule, SlicePipe, TranslocoPipe, Button, AsyncPipe],
 })
 export class BucketsComponent {
   protected store = inject(RecordSearchStore);
-  private translateService = inject(TranslateService);
+  private transloco = inject(TranslocoService);
 
   readonly enrichedBuckets = computed(() => {
     const processFn = this.store.config().processBucketName;
@@ -31,7 +31,7 @@ export class BucketsComponent {
           ? processFn(bucket).pipe(shareReplay(1))
           : bucket.name
             ? of(bucket.name)
-            : this.translateService.stream(bucket.key)) as Observable<string>,
+            : this.transloco.selectTranslate(bucket.key)) as Observable<string>,
       };
       return enriched;
     });

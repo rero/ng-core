@@ -1,13 +1,20 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { EnvironmentProviders, InjectionToken, makeEnvironmentProviders, Provider } from '@angular/core';
+import {
+  EnvironmentProviders,
+  inject,
+  InjectionToken,
+  makeEnvironmentProviders,
+  provideAppInitializer,
+  Provider,
+} from '@angular/core';
 import { TitleStrategy } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { DialogService } from '@openng/optimus-ui/dynamicdialog';
 
-import { NgCoreTranslateService } from '../translate/service/translate/translate-service';
+import { CoreLocaleService } from '../translate/service/locale/locale.service';
+import { provideCoreTransloco } from '../translate/translate.provider';
 import { PageTitleStrategy } from './service/page-title-strategy/page-title-strategy';
 
 /**
@@ -16,8 +23,8 @@ import { PageTitleStrategy } from './service/page-title-strategy/page-title-stra
 export const NG_CORE_PROVIDED = new InjectionToken<boolean>('NG_CORE_PROVIDED');
 
 /**
- * Optional feature of provideCore(), such as withDialogs(), withPageTitle()
- * or withBarcodeScanner() of @rero/ng-core/barcode-scanner.
+ * Optional feature of provideCore(), such as withTranslations(), withDialogs(),
+ * withPageTitle() or withBarcodeScanner() of @rero/ng-core/barcode-scanner.
  */
 export interface CoreFeature {
   kind: string;
@@ -25,24 +32,25 @@ export interface CoreFeature {
 }
 
 /**
- * Provide the core of ng-core: the translate service, and the confirmation
- * and message services of Optimus UI.
+ * Provide the core of ng-core: the translations, the locale, and the
+ * confirmation and message services of Optimus UI.
  *
  * The other parts are opted in with features, so the applications that do
  * not use them leave their code out of the bundle.
  *
  * @example
- * provideCore(withDialogs(), withPageTitle())
+ * provideCore(withTranslations({ loader: AppTranslateLoader }), withDialogs(), withPageTitle())
  */
 export function provideCore(...features: CoreFeature[]): EnvironmentProviders {
   return makeEnvironmentProviders([
     { provide: NG_CORE_PROVIDED, useValue: true },
     ConfirmationService,
     MessageService,
-    {
-      provide: TranslateService,
-      useClass: NgCoreTranslateService,
-    },
+    provideCoreTransloco(),
+    // Load the active language and keep the locale in step with it.
+    provideAppInitializer(() => {
+      inject(CoreLocaleService);
+    }),
     ...features.flatMap((feature) => feature.providers),
   ]);
 }

@@ -8,13 +8,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     @if (!exportOptions()[0]?.disabled) {
       <a pButton outlined severity="secondary" [href]="exportOptions()[0].url" rel="noopener noreferrer">
         <i class="fa-solid fa-cloud-arrow-down core:mr-1"></i>
-        {{ 'Export as' | translate }} {{ exportOptions()[0].label }}
+        {{ 'Export as' | transloco }} {{ exportOptions()[0].label }}
       </a>
     } @else {
       <p-button
         severity="secondary"
         outlined
-        label="{{ 'Export as' | translate }} {{ exportOptions()[0].label }}"
+        label="{{ 'Export as' | transloco }} {{ exportOptions()[0].label }}"
         icon="fa-solid fa-download"
         (onClick)="openLink(exportOptions()[0].url)"
         [disabled]="exportOptions()[0]?.disabled"
@@ -35,7 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       (onClick)="menu.toggle($event)">
       <div class="core:flex core:gap-4 core:items-center">
         <i class="fa-solid fa-download"></i>
-        {{ 'Export as' | translate }}&nbsp;…
+        {{ 'Export as' | transloco }}&nbsp;…
         <i class="fa-solid fa-caret-down"></i>
       </div>
     </p-button>

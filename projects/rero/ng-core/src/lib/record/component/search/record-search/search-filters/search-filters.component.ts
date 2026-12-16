@@ -4,7 +4,7 @@ import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { ToggleSwitch, ToggleSwitchChangeEvent } from '@openng/optimus-ui/toggleswitch';
 
 import { SearchFilter, SearchFilterSection } from '../../../../../model';
@@ -13,7 +13,7 @@ import { RecordSearchStore } from '../../store/record-search.store';
 @Component({
   selector: 'ng-core-search-filters',
   templateUrl: './search-filters.component.html',
-  imports: [NgClass, NgTemplateOutlet, ToggleSwitch, FormsModule, RouterLink, TranslatePipe],
+  imports: [NgClass, NgTemplateOutlet, ToggleSwitch, FormsModule, RouterLink, TranslocoPipe],
 })
 export class SearchFiltersComponent {
   protected store = inject(RecordSearchStore);

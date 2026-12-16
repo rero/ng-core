@@ -4,8 +4,8 @@ import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { provideTranslateService } from '@ngx-translate/core';
 import { CheckboxModule } from '@openng/optimus-ui/checkbox';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { TranslateLanguagePipe } from '../../../../../../translate/pipe/translate-language/translate-language.pipe';
 import { RecordSearchStore } from '../../../store/record-search.store';
@@ -20,7 +20,7 @@ describe('BucketsComponent', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [FormsModule, CheckboxModule, BucketsComponent, TranslateLanguagePipe],
-      providers: [RecordSearchStore, provideHttpClient(withInterceptorsFromDi()), provideTranslateService()],
+      providers: [RecordSearchStore, provideHttpClient(withInterceptorsFromDi()), provideCoreTranslateTesting()],
     });
   });
 

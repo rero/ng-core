@@ -4,13 +4,13 @@ import { NgClass } from '@angular/common';
 import { Component, computed, effect, inject, Injector, OnInit, Signal, signal, Type, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FieldType, FieldTypeConfig, FormlyFieldConfig, FormlyFieldProps, FormlyModule } from '@ngx-formly/core';
 import { FormlyFieldSelectProps } from '@ngx-formly/core/select';
-import { _, TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { OverlayOptions } from '@openng/optimus-ui/api';
 import { Select } from '@openng/optimus-ui/select';
-import { CONFIG } from '@rero/ng-core';
-import { combineLatest, map, Observable, of, startWith } from 'rxjs';
+import { _, CONFIG } from '@rero/ng-core';
+import { combineLatest, map, Observable, of } from 'rxjs';
 
 import { TranslateLabelService } from '../../service/translate-label.service';
 import { fixOverlayTouchScroll } from '../../utils/overlay-scroll-fix';
@@ -81,7 +81,7 @@ export interface IFormlySelectFieldConfig extends FormlyFieldConfig<ISelectProps
         [optionLabel]="props.group ? undefined : 'label'"
         [optionValue]="props.group ? undefined : 'value'"
         [panelStyleClass]="props.panelStyleClass"
-        [placeholder]="props.placeholder | translate"
+        [placeholder]="props.placeholder | transloco"
         [required]="props.required"
         [showClear]="!props.required"
         [class]="props.styleClass || ''"
@@ -93,7 +93,7 @@ export interface IFormlySelectFieldConfig extends FormlyFieldConfig<ISelectProps
         (onClear)="clearValidators()"
         (onShow)="onOverlayShow()">
         <ng-template let-selected #selectedItem>
-          {{ selected.untranslatedLabel | translate }}
+          {{ selected.untranslatedLabel | transloco }}
         </ng-template>
         <ng-template let-item #item>
           <span class="core:whitespace-normal">
@@ -110,12 +110,12 @@ export interface IFormlySelectFieldConfig extends FormlyFieldConfig<ISelectProps
       </p-select>
     }
   `,
-  imports: [Select, FormsModule, ReactiveFormsModule, FormlyModule, NgClass, TranslatePipe],
+  imports: [Select, FormsModule, ReactiveFormsModule, FormlyModule, NgClass, TranslocoPipe],
   providers: [TranslateLabelService],
 })
 export class SelectComponent extends FieldType<FieldTypeConfig<ISelectProps>> implements OnInit {
   private injector: Injector = inject(Injector);
-  private translateService: TranslateService = inject(TranslateService);
+  private transloco = inject(TranslocoService);
   private translateLabelService: TranslateLabelService = inject(TranslateLabelService);
 
   optionValues: Signal<ISelectOption[]> = signal([]);
@@ -166,7 +166,7 @@ export class SelectComponent extends FieldType<FieldTypeConfig<ISelectProps>> im
     }
 
     const optionsObs = this.props.options ?? of([]);
-    const langChangeObs = this.translateService.onLangChange.pipe(startWith(null));
+    const langChangeObs = this.transloco.selectTranslation();
     this.optionValues = toSignal(
       combineLatest([optionsObs, langChangeObs]).pipe(
         map(([options]) => this.translateLabelService.translateLabel(options)),

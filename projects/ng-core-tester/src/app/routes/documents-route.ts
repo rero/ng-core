@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { inject } from '@angular/core';
 import { ResolveFn } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
 import { FormlyFieldConfig } from '@ngx-formly/core';
-import { TranslateService } from '@ngx-translate/core';
 import { ActionStatus, Bucket, capitalize, IFilter, RecordType, RouteDataTypesInterface } from '@rero/ng-core';
 import { Observable, of } from 'rxjs';
 
@@ -18,7 +18,7 @@ export const titleResolver: ResolveFn<string> = (route) => {
  * Routes for document resources
  */
 export class DocumentsRoute implements RouteDataTypesInterface {
-  protected translateService: TranslateService = inject(TranslateService);
+  protected transloco = inject(TranslocoService);
 
   // Route name
   readonly name = 'documents';
@@ -32,9 +32,9 @@ export class DocumentsRoute implements RouteDataTypesInterface {
   private processName(bucketOrFilter: Bucket | IFilter): Observable<string> {
     switch (bucketOrFilter.aggregationKey) {
       case 'language':
-        return this.translateService.stream(`lang_${bucketOrFilter.key}`);
+        return this.transloco.selectTranslate(`lang_${bucketOrFilter.key}`);
       default:
-        return bucketOrFilter.name ? of(bucketOrFilter.name) : this.translateService.stream(bucketOrFilter.key);
+        return bucketOrFilter.name ? of(bucketOrFilter.name) : this.transloco.selectTranslate(bucketOrFilter.key);
     }
   }
 
@@ -132,8 +132,8 @@ export class DocumentsRoute implements RouteDataTypesInterface {
         deleteMessage: (): string[] => {
           // If you want to translate the strings, you have to do it here
           return [
-            this.translateService.instant('Document: Do you really want to delete this record?'),
-            this.translateService.instant('Attached items will also be deleted.'),
+            this.transloco.translate('Document: Do you really want to delete this record?'),
+            this.transloco.translate('Attached items will also be deleted.'),
           ];
         },
       },

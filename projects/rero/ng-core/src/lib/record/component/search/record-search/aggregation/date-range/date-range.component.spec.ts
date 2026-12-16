@@ -6,11 +6,11 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { provideTranslateService } from '@ngx-translate/core';
 import { SharedModule } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { DatePickerModule } from '@openng/optimus-ui/datepicker';
 import { RippleModule } from '@openng/optimus-ui/ripple';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { RecordSearchStore } from '../../../store/record-search.store';
 import { AggregationDateRangeComponent } from './date-range.component';
@@ -25,7 +25,7 @@ describe('AggregationDateRangeComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [RecordSearchStore, provideHttpClient(), provideHttpClientTesting(), provideTranslateService()],
+      providers: [RecordSearchStore, provideHttpClient(), provideHttpClientTesting(), provideCoreTranslateTesting()],
       imports: [
         CommonModule,
         DatePickerModule,

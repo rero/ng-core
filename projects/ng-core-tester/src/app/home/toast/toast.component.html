@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <p-select
     [options]="toastTypes()"
     optionLabel="name"
-    [placeholder]="'Select a toast type' | translate"
+    [placeholder]="'Select a toast type' | transloco"
     [(ngModel)]="toastType" />
   <input type="text" pInputText [(ngModel)]="toastMessage" />
-  <p-button styleClass="ui:text-muted-color" [label]="'Show' | translate" [outlined]="true" (onClick)="showToast()" />
+  <p-button styleClass="ui:text-muted-color" [label]="'Show' | transloco" [outlined]="true" (onClick)="showToast()" />
 </div>

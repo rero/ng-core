@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@jsverse/transloco';
 
 import { TranslateLanguageService } from '../../service/translate-language/translate-language.service';
+import { provideCoreTranslateTesting } from '../../testing/translate-testing';
 import { TranslateLanguagePipe } from './translate-language.pipe';
 
 class TranslateLanguageServiceMock {
@@ -43,16 +44,15 @@ class TestHostExplicitComponent {
 }
 
 describe('TranslateLanguagePipe', () => {
-  let translateService: TranslateService;
+  let transloco: TranslocoService;
   let languageServiceMock: TranslateLanguageServiceMock;
 
   beforeEach(() => {
     languageServiceMock = new TranslateLanguageServiceMock();
     TestBed.configureTestingModule({
-      providers: [{ provide: TranslateLanguageService, useValue: languageServiceMock }, provideTranslateService()],
+      providers: [{ provide: TranslateLanguageService, useValue: languageServiceMock }, provideCoreTranslateTesting()],
     });
-    translateService = TestBed.inject(TranslateService);
-    translateService.setFallbackLang('en');
+    transloco = TestBed.inject(TranslocoService);
   });
 
   it('should create an instance', () => {
@@ -75,13 +75,13 @@ describe('TranslateLanguagePipe', () => {
     expect(span.textContent.trim()).toBe('fre-fr-v0');
   });
 
-  it('should re-render when language changes via translateService', async () => {
+  it('should re-render when the language changes', async () => {
     const fixture = TestBed.createComponent(TestHostComponent);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('span').textContent.trim()).toBe('fre-en-v0');
 
     languageServiceMock.setCurrentLang('fr');
-    translateService.use('fr');
+    transloco.setActiveLang('fr');
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
 

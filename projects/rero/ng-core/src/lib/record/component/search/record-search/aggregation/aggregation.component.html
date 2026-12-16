@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           aggregationKey: '',
           name:
             (store.aggregationNameFromConfig(aggregation().key) || aggregation().name || aggregation().key
-              | translate
+              | transloco
               | ucfirst) || '',
         },
       ]"
@@ -23,7 +23,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <p-fieldset
     [legend]="
       (store.aggregationNameFromConfig(aggregation().key) || aggregation().name || aggregation().key
-        | translate
+        | transloco
         | ucfirst) || ''
     "
     [toggleable]="true"
@@ -44,7 +44,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               [aggregationKey]="aggregation().key" />
           } @else {
             @if (aggregation().loaded) {
-              <span class="core:text-sm">{{ 'No result' | translate }}</span>
+              <span class="core:text-sm">{{ 'No result' | transloco }}</span>
             }
           }
         }

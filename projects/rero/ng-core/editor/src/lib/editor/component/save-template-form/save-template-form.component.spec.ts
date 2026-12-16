@@ -7,8 +7,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { FieldType, FormlyModule } from '@ngx-formly/core';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { DynamicDialogRef } from '@openng/optimus-ui/dynamicdialog';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 
 import { SaveTemplateFormComponent } from './save-template-form.component';
 
@@ -33,11 +33,10 @@ describe('SaveTemplateFormComponent', () => {
         SaveTemplateFormComponent,
       ],
       providers: [
-        TranslateService,
         DynamicDialogRef,
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
-        provideTranslateService(),
+        provideCoreTranslateTesting(),
       ],
     });
   });

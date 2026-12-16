@@ -4,8 +4,8 @@ import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, ReactiveFormsModule, UntypedFormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormlyFieldConfig, FormlyModule } from '@ngx-formly/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { DynamicDialogConfig, DynamicDialogRef } from '@openng/optimus-ui/dynamicdialog';
@@ -17,7 +17,7 @@ import { TemplatesService } from '../../services/template/templates.service';
 @Component({
   selector: 'ng-core-load-template-form',
   templateUrl: './load-template-form.component.html',
-  imports: [FormsModule, ReactiveFormsModule, Message, FormlyModule, Button, TranslatePipe],
+  imports: [FormsModule, ReactiveFormsModule, Message, FormlyModule, Button, TranslocoPipe],
 })
 export class LoadTemplateFormComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
@@ -25,7 +25,7 @@ export class LoadTemplateFormComponent implements OnInit {
   protected dynamicDialogConfig: DynamicDialogConfig = inject(DynamicDialogConfig);
   protected recordService: RecordService = inject(RecordService);
   protected templateService: TemplatesService = inject(TemplatesService);
-  protected translateService: TranslateService = inject(TranslateService);
+  protected transloco = inject(TranslocoService);
   protected router: Router = inject(Router);
   protected messageService: MessageService = inject(MessageService);
 
@@ -71,7 +71,7 @@ export class LoadTemplateFormComponent implements OnInit {
         const privateItems = templates.filter((template) => template.visibility === 'private');
         if (privateItems?.length > 0) {
           items.push({
-            label: this.translateService.instant('My private templates'),
+            label: this.transloco.translate('My private templates'),
             untranslatedLabel: 'My private templates',
             items: privateItems.map((item) => ({
               label: item.name!,
@@ -84,7 +84,7 @@ export class LoadTemplateFormComponent implements OnInit {
 
         if (publicItems?.length > 0) {
           items.push({
-            label: this.translateService.instant('Public templates'),
+            label: this.transloco.translate('Public templates'),
             untranslatedLabel: 'Public templates',
             items: publicItems.map((item) => ({
               label: item.name!,
@@ -124,7 +124,7 @@ export class LoadTemplateFormComponent implements OnInit {
         error: (error) => {
           this.messageService.add({
             severity: 'error',
-            summary: this.translateService.instant('Error'),
+            summary: this.transloco.translate('Error'),
             detail: error.message,
             sticky: true,
             closable: true,

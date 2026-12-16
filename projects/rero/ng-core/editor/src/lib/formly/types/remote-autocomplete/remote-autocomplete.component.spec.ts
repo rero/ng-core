@@ -5,7 +5,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { FormlyFieldConfig, FormlyModule } from '@ngx-formly/core';
 import { createFieldComponent } from '@ngx-formly/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideCoreTranslateTesting } from '@rero/ng-core';
 import { of } from 'rxjs';
 
 import { FormFieldWrapperComponent } from '../../wrappers/form-field-wrapper/form-field-wrapper.component';
@@ -33,7 +33,7 @@ const renderComponent = (field: FormlyFieldConfig<IRemoteAutoCompleteProps>) => 
     providers: [
       RemoteAutocompleteService,
       { provide: ActivatedRoute, useValue: ActivatedRouteSpy },
-      provideTranslateService(),
+      provideCoreTranslateTesting(),
     ],
   });
 };

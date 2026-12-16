@@ -4,14 +4,14 @@ import { NgClass } from '@angular/common';
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FieldType, FieldTypeConfig, FormlyFieldProps, FormlyModule } from '@ngx-formly/core';
 import { FormlySelectOption } from '@ngx-formly/core/select';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { OverlayOptions, TreeNode } from '@openng/optimus-ui/api';
 import { TreeNodeSelectEvent } from '@openng/optimus-ui/tree';
 import { TreeSelect } from '@openng/optimus-ui/treeselect';
 import { CONFIG } from '@rero/ng-core';
-import { combineLatest, map, of, startWith, tap } from 'rxjs';
+import { combineLatest, map, of, tap } from 'rxjs';
 
 import { TranslateLabelService } from '../../service/translate-label.service';
 import { fixOverlayTouchScroll } from '../../utils/overlay-scroll-fix';
@@ -55,7 +55,7 @@ export interface ITreeSelectProps extends FormlyFieldProps {
       [overlayOptions]="props.overlayOptions"
       [panelClass]="props.panelClass"
       [panelStyleClass]="props.panelStyleClass"
-      [placeholder]="props.placeholder | translate"
+      [placeholder]="props.placeholder | transloco"
       [showClear]="!props.required"
       [variant]="props.variant"
       [ngClass]="{ 'ng-invalid ng-dirty': showError }"
@@ -70,12 +70,12 @@ export interface ITreeSelectProps extends FormlyFieldProps {
       </ng-template>
     </p-treeSelect>
   `,
-  imports: [TreeSelect, FormlyModule, FormsModule, NgClass, TranslatePipe],
+  imports: [TreeSelect, FormlyModule, FormsModule, NgClass, TranslocoPipe],
   providers: [TranslateLabelService],
 })
 export class TreeSelectComponent extends FieldType<FieldTypeConfig<ITreeSelectProps>> implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
-  private translateService: TranslateService = inject(TranslateService);
+  private transloco = inject(TranslocoService);
   private translateLabelService: TranslateLabelService = inject(TranslateLabelService);
 
   filter = false;
@@ -112,7 +112,7 @@ export class TreeSelectComponent extends FieldType<FieldTypeConfig<ITreeSelectPr
 
   ngOnInit(): void {
     const optionsObs = this.props.options ?? of([]);
-    const langChangeObs = this.translateService.onLangChange.pipe(startWith(null));
+    const langChangeObs = this.transloco.selectTranslation();
     combineLatest([optionsObs, langChangeObs])
       .pipe(
         tap(([options]) => {

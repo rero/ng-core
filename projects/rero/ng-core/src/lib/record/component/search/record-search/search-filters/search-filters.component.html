@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     @for (item of allSearchFilters(); track $index) {
       @if (isSection(item)) {
         @if (showFilterSection(asSection(item))) {
-          <div [ngClass]="styleClassSection()">{{ asSection(item).label | translate }}</div>
+          <div [ngClass]="styleClassSection()">{{ asSection(item).label | transloco }}</div>
           @for (searchFilter of asSection(item).filters; track searchFilter.filter) {
             @if (showFilter(searchFilter)) {
               <ng-container
@@ -32,11 +32,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         [ngModel]="isChecked(filter)"
         [ngModelOptions]="{ standalone: true }"
         inputId="customSwitch-{{ filter.filter }}"
-        [ariaLabel]="filter.label | translate"
+        [ariaLabel]="filter.label | transloco"
         (onChange)="change($event, filter)" />
     </div>
     <div class="core:flex core:items-center">
-      <label for="customSwitch-{{ filter.filter }}">{{ filter.label | translate }}</label>
+      <label for="customSwitch-{{ filter.filter }}">{{ filter.label | transloco }}</label>
       @if (filter.url) {
         @if (filter.url.external) {
           <a class="core:ml-1" [title]="filter.url.title" [href]="filter.url.link" [target]="filter.url.target">

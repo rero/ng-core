@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, UntypedFormGroup } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormlyFieldConfig, FormlyModule } from '@ngx-formly/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Button } from '@openng/optimus-ui/button';
 import { DynamicDialogRef } from '@openng/optimus-ui/dynamicdialog';
 
 @Component({
   selector: 'ng-core-save-template-form',
   templateUrl: './save-template-form.component.html',
-  imports: [FormsModule, ReactiveFormsModule, FormlyModule, Button, TranslatePipe],
+  imports: [FormsModule, ReactiveFormsModule, FormlyModule, Button, TranslocoPipe],
 })
 export class SaveTemplateFormComponent implements OnInit {
   protected dynamicDialogRef: DynamicDialogRef = inject(DynamicDialogRef);
-  protected translateService: TranslateService = inject(TranslateService);
+  protected transloco = inject(TranslocoService);
 
   /** form group */
   form: UntypedFormGroup = new UntypedFormGroup({});
@@ -31,7 +31,7 @@ export class SaveTemplateFormComponent implements OnInit {
       type: 'string',
       props: {
         required: true,
-        placeholder: this.translateService.instant('Choose a name for your template'),
+        placeholder: this.transloco.translate('Choose a name for your template'),
         minLength: 3,
       },
     });
