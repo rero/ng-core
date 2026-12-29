@@ -2,7 +2,14 @@
   "name": "@rero/ng-core",
   "version": "22.0.1",
   "private": true,
-  "packageManager": "pnpm@12.15.0",
+  "packageManager": "pnpm@12.23.0",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.0.0",
+      "onFail": "download"
+    }
+  },
   "scripts": {
     "ng": "ng",
     "serve": "ng serve --configuration localhost",
