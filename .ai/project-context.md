@@ -15,7 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Signals preferred over RxJS
 - Vitest for testing
 - Optimus UI (components and theme), ngx-translate 18, Formly 11 (editor only)
-- Node 24 (matches `.github/workflows/main.yml`)
+- Node 26 (matches `.github/workflows/main.yml`)
 - pnpm 12, pinned by the `packageManager` field of `package.json`
 
 ## Architecture principles
