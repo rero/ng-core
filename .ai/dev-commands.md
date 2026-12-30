@@ -14,9 +14,14 @@ pnpm install
 
 ## Development server
 
-Start the Angular development server:
+Start the Angular development server, against a local RERO ILS
+(<https://localhost:5050>):
 
 pnpm run serve
+
+Or against a local SONAR (<https://localhost:5080>):
+
+pnpm run serve:sonar
 
 ## Compile assets
 

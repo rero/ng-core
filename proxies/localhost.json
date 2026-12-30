@@ -1,23 +1,23 @@
 {
   "/api/**": {
-    "target": "https://localhost:5000",
+    "target": "https://localhost:5050",
     "secure": false,
     "logLevel": "debug",
     "changeOrigin": true,
     "pathRewrite": {
-      "^/api": "https://localhost:5000/api"
+      "^/api": "https://localhost:5050/api"
     },
     "headers": {
       "Connection": "keep-alive"
     }
   },
   "/schemas/**": {
-    "target": "https://localhost:5000",
+    "target": "https://localhost:5050",
     "secure": false,
     "logLevel": "debug",
     "changeOrigin": true,
     "pathRewrite": {
-      "^/schemas": "https://localhost:5000/schemas"
+      "^/schemas": "https://localhost:5050/schemas"
     },
     "headers": {
       "Connection": "keep-alive"

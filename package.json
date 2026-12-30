@@ -13,6 +13,7 @@
   "scripts": {
     "ng": "ng",
     "serve": "ng serve --configuration localhost",
+    "serve:sonar": "ng serve --configuration sonar",
     "build-css": "postcss  --config projects/rero/ng-core projects/rero/ng-core/tailwind.css -o projects/rero/ng-core/assets/scss/ng-core-tailwind.scss",
     "build-lib": "ng build --configuration production @rero/ng-core",
     "pack": "pnpm run build-css && ng build --configuration production @rero/ng-core && cd dist/rero/ng-core && pnpm pack --pack-destination ../../..",
