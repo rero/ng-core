@@ -130,6 +130,9 @@
             "localhost": {
               "proxyConfig": "proxies/localhost.json"
             },
+            "sonar": {
+              "proxyConfig": "proxies/sonar.json"
+            },
             "wiremockapi": {
               "proxyConfig": "proxies/wiremockapi.json"
             },
