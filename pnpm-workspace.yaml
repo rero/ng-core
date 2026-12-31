@@ -16,3 +16,8 @@ minimumReleaseAgeExclude:
   - '@typescript-eslint/utils@8.68.0'
   - '@typescript-eslint/visitor-keys@8.68.0'
   - typescript-eslint@8.68.0
+
+overrides:
+  # glob 13 has no fix for its vulnerabilities, and keeps minimatch on version 10.
+  # To remove once ngx-translate-extract accepts glob 15.
+  '@vendure/ngx-translate-extract>glob': ^15.0.14
