@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Fondation RERO+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { inject } from '@angular/core';
-import { AbstractControl, UntypedFormControl, ValidationErrors } from '@angular/forms';
+import { AbstractControl, UntypedFormControl } from '@angular/forms';
 import { FormlyExtension, FormlyFieldConfig, FormlyFieldProps } from '@ngx-formly/core';
 import { _, TranslateService } from '@ngx-translate/core';
 import { isEmpty, removeEmptyValues } from '@rero/ng-core';
@@ -28,49 +28,42 @@ function isStepMultiple(value: string, step: number, base: number): boolean {
 }
 
 /**
- * Adds min/max/step Angular validators directly on the formControl of number/integer fields.
- * Must run in postPopulate so that FieldValidationExtension has already compiled field._validators.
- * Exported for testing without requiring Angular DI.
+ * Declares the min/max/step validators of number/integer fields.
+ * They are added to field.validators, not to the form control: Formly sets its
+ * own validators, e.g. required, only on a control that has none.
+ * Must run in prePopulate, before Formly compiles field.validators. The props are
+ * read on validation, as Formly merges the default options of the type later.
  */
 export function addNumberValidators(field: FormlyFieldConfig): void {
-  if ((field.type !== 'number' && field.type !== 'integer') || !field.formControl) {
+  if (field.type !== 'number' && field.type !== 'integer') {
     return;
   }
 
-  const control = field.formControl as AbstractControl;
-  if (!field.validation) field.validation = {};
-  if (!field.validation.messages) field.validation.messages = {};
+  const isEmptyValue = (value: unknown): boolean => value === null || value === undefined || value === '';
 
-  const min = field.props?.min as number | undefined;
-  if (min !== undefined && !field.validation.messages['min']) {
-    control.addValidators((c: AbstractControl): ValidationErrors | null => {
-      const { value } = c;
-      return value === null || value === undefined || value === '' || Number(value) >= min ? null : { min: true };
-    });
+  const expressions = {
+    min: ({ value }: AbstractControl, { props }: FormlyFieldConfig): boolean =>
+      isEmptyValue(value) || props?.min === undefined || Number(value) >= props.min,
+    max: ({ value }: AbstractControl, { props }: FormlyFieldConfig): boolean =>
+      isEmptyValue(value) || props?.max === undefined || Number(value) <= props.max,
+    step: ({ value }: AbstractControl, { props }: FormlyFieldConfig): boolean => {
+      const step = (props?.step ?? 0.01) as 'any' | number;
+      if (step === 'any' || isEmptyValue(value) || !Number.isFinite(Number(value))) {
+        return true;
+      }
+      // The steps start at min, as for the HTML number inputs and the step
+      // validator of Formly, which also checks an explicit step.
+      const base = Number.isFinite(props?.min) ? (props!.min as number) : 0;
+      return isStepMultiple(String(value), step, base);
+    },
+  };
+
+  for (const [name, expression] of Object.entries(expressions)) {
+    if (!field.validation?.messages?.[name]) {
+      // A validator already declared on the field takes precedence.
+      field.validators = { [name]: { expression }, ...field.validators };
+    }
   }
-
-  const max = field.props?.max as number | undefined;
-  if (max !== undefined && !field.validation.messages['max']) {
-    control.addValidators((c: AbstractControl): ValidationErrors | null => {
-      const { value } = c;
-      return value === null || value === undefined || value === '' || Number(value) <= max ? null : { max: true };
-    });
-  }
-
-  const step = (field.props?.step ?? 0.01) as 'any' | number;
-  if (step !== 'any' && !field.validation.messages['step']) {
-    // The steps start at min, as for the HTML number inputs and the step
-    // validator of Formly, which also checks an explicit step.
-    const base = Number.isFinite(min) ? (min as number) : 0;
-    control.addValidators((c: AbstractControl): ValidationErrors | null => {
-      // Skip empty, null or non-numeric values.
-      if (c.value === null || c.value === undefined || c.value === '') return null;
-      if (!Number.isFinite(Number(c.value))) return null;
-      return isStepMultiple(String(c.value), step, base) ? null : { step: true };
-    });
-  }
-
-  control.updateValueAndValidity({ emitEvent: false });
 }
 
 export class NgCoreFormlyExtension {
@@ -107,6 +100,7 @@ export class NgCoreFormlyExtension {
       }
       field.props.step = 1;
     }
+    addNumberValidators(field);
   }
 
   /**
@@ -140,15 +134,11 @@ export class NgCoreFormlyExtension {
   }
 
   /**
-   * postPopulate Formly hook — runs after all extensions including FieldValidationExtension.
-   * Adds min/max/step validators directly on the formControl so they run alongside
-   * the validators compiled by Formly. Messages are stored in field.validation.messages
-   * so formly-validation-message can resolve them from formControl.errors.
+   * postPopulate Formly hook
    * In edition, sets the default value from expression, which Formly applies
    * when the user adds the field.
    */
   postPopulate(field: FormlyFieldConfig): void {
-    addNumberValidators(field);
     if (field.props?.defaultValueExpression && field.props.editorConfig?.pid) {
       field.defaultValue = this._evalDefaultValueExpression(field);
     }
