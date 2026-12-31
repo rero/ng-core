@@ -54,7 +54,7 @@
     "zxing-wasm": "^3.1.7"
   },
   "devDependencies": {
-    "@angular-eslint/builder": "^22.7.0",
+    "@angular-eslint/builder": "^22.9.0",
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
@@ -73,9 +73,9 @@
     "@types/luxon": "^3.7.6",
     "@vendure/ngx-translate-extract": "^10.3.2",
     "@vitest/browser-playwright": "^5.1.0",
-    "angular-eslint": "^22.7.0",
+    "angular-eslint": "^22.9.0",
     "conventional-changelog-conventionalcommits": "^9.3.1",
-    "eslint": "^10.15.0",
+    "eslint": "^10.17.0",
     "jsdom": "^31.0.1",
     "ng-packagr": "^22.3.0",
     "playwright": "^1.65.1",
@@ -87,7 +87,7 @@
     "semantic-release": "^25.0.9",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.72.2",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.0"
   }
 }
